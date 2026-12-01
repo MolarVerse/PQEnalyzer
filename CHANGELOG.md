@@ -1,18 +1,12 @@
 # Changelog
 
-## Unreleased
-
-- Show compact status check symbols and one optional Details control.
-
-
 <!-- insertion marker -->
 ## [Unreleased]
 
-- Open live run output from PQSetup in the same browser.
+## [v0.12.0] - 2026-12-01
 
-## Unreleased
-
-- Show live simulation steps and remaining work beside charts opened from PQSetup.
+- Open live run output from PQSetup and show simulation steps and remaining time.
+- Show compact status check symbols with optional details.
 
 ## [v0.11.0](https://github.com/MolarVerse/PQEnalyzer/releases/tag/v0.11.0) - 2026-11-23
 
