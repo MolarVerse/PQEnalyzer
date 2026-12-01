@@ -15,7 +15,7 @@ Inspect simulation output: time series, distributions and autocorrelation.
 
 ## Open your data
 
-Python 3.10+. Keep each energy file's matching `.info` beside it.
+Python 3.10+. PQ energy files with a column header use its names and units. For older files, keep the matching `.info` beside them.
 
 ```bash
 python3 -m venv .venv

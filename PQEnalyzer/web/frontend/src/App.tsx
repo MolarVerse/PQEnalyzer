@@ -188,7 +188,7 @@ export default function App() {
           context={currentFiles?.[0]}
           files={currentFiles}
           actions={<HelpButton open={helpPage !== null} onClick={() => setHelpPage("help")} />}
-          logo="/icon.png"
+          logo={appApi("/icon.png")}
           search={<SearchTrigger
             label="Search…"
             accessibleName="Search parameters"

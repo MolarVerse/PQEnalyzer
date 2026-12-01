@@ -108,23 +108,26 @@ class Reader:
         """
         Read one energy file with PQAnalysis using this Reader's MD format.
 
-        Without ``.info``, column names come from the PQ ``.en`` header when
-        the installed PQAnalysis did not already read them.
+        A PQ header describes the data directly; sidecars label legacy files.
         """
 
-        energy = EnergyFileReader(filename,
-                                  engine_format=self.md_format).read()
-
-        if energy.info_given or not has_pq_header(filename):
-            return energy
+        if self.md_format != MDEngineFormat.PQ or not has_pq_header(filename):
+            return EnergyFileReader(filename, engine_format=self.md_format).read()
 
         info, units = read_pq_header(filename)
-        data_columns = len(energy.data) if energy.data.size else 0
+        with open(filename, encoding="utf-8") as handle:
+            first_row = next((line for line in handle
+                              if line.strip() and not line.lstrip().startswith("#")), "")
+        data_columns = len(first_row.split())
         if len(info) != data_columns:
             raise EnergyHeaderError(
                 f"{filename}: the header lists {len(info)} columns, "
                 f"but the data has {data_columns}.")
 
+        energy = EnergyFileReader(filename, engine_format=self.md_format,
+                                  use_info_file=False).read()
+        if energy.info_given:
+            return energy
         return Energy(energy.data, info, units)
 
     def __validate_filenames(self):
