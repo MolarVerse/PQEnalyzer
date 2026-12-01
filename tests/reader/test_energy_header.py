@@ -89,7 +89,7 @@ def test_reader_takes_names_from_header_without_info_file(tmp_path):
     assert parameter_unit(energy, "E(TOT)") == "kcal/mol"
 
 
-def test_reader_prefers_info_file_over_header(tmp_path):
+def test_reader_prefers_header_over_conflicting_info_file(tmp_path):
     energy_file = write_energy(tmp_path, PQ_HEADER + DATA)
     (tmp_path / "md.info").write_text(
         "-----\n"
@@ -101,7 +101,9 @@ def test_reader_prefers_info_file_over_header(tmp_path):
 
     energy = Reader([energy_file], MDEngineFormat.PQ).energies[0]
 
-    assert list(energy.info) == ["A", "B", "C"]
+    assert list(energy.info) == ["SIMULATION-TIME", "TEMPERATURE", "E(TOT)"]
+    assert parameter_unit(energy, "TEMPERATURE") == "K"
+    assert parameter_values(energy, "TEMPERATURE").tolist() == [300.0, 301.0]
 
 
 def test_reader_rejects_header_column_count_mismatch(tmp_path):
