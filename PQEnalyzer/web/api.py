@@ -132,11 +132,12 @@ class WebState:
         Re-read all files and return the fresh status.
         """
         with self.lock:
+            snapshot = _snapshot_files(self.filenames)
             self.reader.read()
-            self.snapshot = _snapshot_files(self.filenames)
+            self.snapshot = snapshot
             energies = list(self.reader.energies)
         self._summaries_cache = {
-            _snapshot_key(self.snapshot): self._compute_summaries(energies),
+            _snapshot_key(snapshot): self._compute_summaries(energies),
         }
         status = self.status()
         files = status["files"]
@@ -174,18 +175,14 @@ class WebState:
 
     def _watch_files(self):
         """
-        Poll mtimes and push one `stale` event per fresh→stale transition.
+        Notify subscribers once per observed change not yet read.
         """
-        was_stale = False
+        previous = None
         while not self._closed.wait(WATCH_INTERVAL):
             with self.lock:
                 baseline = self.snapshot
             current = _snapshot_files(self.filenames)
-            stale = any(
-                current.get(filename) != baseline.get(filename)
-                for filename in self.filenames
-            )
-            if stale and not was_stale:
+            if current != baseline and current != previous:
                 event_logger.info("Input data changed on disk.")
                 payload = format_sse_event(
                     "stale", json.dumps({"stale": True}))
@@ -196,7 +193,7 @@ class WebState:
                         subscriber.put_nowait(payload)
                     except queue.Full:
                         pass
-            was_stale = stale
+            previous = current
 
     def events(self, heartbeat=15.0):
         """

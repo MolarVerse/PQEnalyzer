@@ -3,7 +3,7 @@ SSE event tests for the PQEnalyzer web front end.
 
 The watcher thread plus per-client queues replace the old status poll:
 a `hello` carries the current status on connect, one `stale` push fires
-per fresh-to-stale transition, and heartbeats bound dead-client linger.
+per observed file change, and heartbeats bound dead-client linger.
 """
 
 import json
@@ -30,6 +30,7 @@ def state_fixture(tmp_path):
 
     watched = tmp_path / "watched.en"
     shutil.copyfile(MD_01, watched)
+    shutil.copyfile(DATA / "md-01.info", watched.with_suffix(".info"))
     return WebState(create_reader([str(watched)], "auto")), str(watched)
 
 
@@ -129,3 +130,45 @@ def test_only_one_push_per_transition(state, terminal_log):
         for record in terminal_log.records
         if record.name == "PQEnalyzer"
     ] == ["Input data changed on disk."]
+
+
+def test_next_write_notifies_after_incomplete_row(state, monkeypatch):
+    """Keep good rows and notify again when an incomplete write is repaired."""
+    from pathlib import Path
+    from PQAnalysis.io.exceptions import EnergyFileReaderError
+
+    monkeypatch.setattr("PQEnalyzer.web.api.WATCH_INTERVAL", 0.02)
+    web_state, watched = state
+    path = Path(watched)
+    original = path.read_bytes()
+    row = original.splitlines(keepends=True)[-1]
+    count = web_state.status()["files"][0]["rows"]
+    events = web_state.events(heartbeat=0.1)
+    try:
+        _drain_hello(events)
+        with path.open("ab") as stream:
+            stream.write(b"42")
+        _next_stale(events, timeout=1)
+        with pytest.raises(EnergyFileReaderError):
+            web_state.refresh()
+        assert web_state.status()["files"][0]["rows"] == count
+
+        path.write_bytes(original + row)
+        _next_stale(events, timeout=1)
+        assert web_state.refresh()["files"][0]["rows"] == count + 1
+    finally:
+        events.close()
+        web_state.close()
+
+
+def test_write_during_read_is_still_stale(state, monkeypatch):
+    """Do not mark bytes appended after parsing as already read."""
+    web_state, watched = state
+    read = web_state.reader.read
+
+    def read_then_touch():
+        read()
+        _touch(watched)
+
+    monkeypatch.setattr(web_state.reader, "read", read_then_touch)
+    assert web_state.refresh()["stale"]
