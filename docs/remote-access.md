@@ -1,5 +1,8 @@
 # Remote access over SSH and VPN
 
+Start with ``pqenalyzer web simulation.en --remote`` for a configured private Tailscale Serve link
+or an SSH command to run on your laptop. No network settings are changed.
+
 Run PQEnalyzer beside the simulation files on the server and open its web
 interface in your desktop browser. The server reads and analyzes the original
 files; the interface and chart data travel over an encrypted SSH connection.

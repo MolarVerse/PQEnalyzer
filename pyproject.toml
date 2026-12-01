@@ -20,6 +20,7 @@ classifiers = [
 ]
 
 dependencies = [
+    "qrcode>=7.4",
     "PQAnalysis>=1.4.1",
     "beartype",
     "customtkinter",

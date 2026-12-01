@@ -3,6 +3,8 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Use `--remote` at web startup for a private link or SSH instructions.
+
 ## [v0.12.0] - 2026-12-01
 
 - Open live run output from PQSetup and show simulation steps and remaining time.
