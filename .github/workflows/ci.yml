@@ -39,6 +39,11 @@ jobs:
         python -m playwright install --with-deps chromium
         xvfb-run -a python -m pytest -m e2e
 
+    - name: Check responsive header targets
+      uses: MolarVerse/PQDesign/.github/actions/check-header@1b295d9f6c7ba09431099515f9dba71faaa969eb
+      with:
+        server: '["python", "-m", "PQEnalyzer", "web", "examples/md-02.en", "--no-open", "--port", "19361"]'
+
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v3
       with:
