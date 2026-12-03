@@ -3,6 +3,8 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Live charts catch up automatically when PQ finishes writing an incomplete energy row.
+
 ## [v0.12.0] - 2026-12-01
 
 - Open live run output from PQSetup and show simulation steps and remaining time.
