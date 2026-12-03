@@ -142,6 +142,7 @@ def main():
         action="store_true",
         help="Do not open a browser.",
     )
+    web_parser.add_argument("--remote", action="store_true", help="Show a private link or SSH instructions instead of opening a browser.")
     web_parser.add_argument("--run-progress", help="Read live progress from a PQSetup run snapshot.")
     _add_log_level_argument(web_parser)
 
@@ -171,6 +172,18 @@ def main():
             parser.error("--port must be between 1 and 65535.")
         if args.host not in ("127.0.0.1", "localhost", "::1"):
             parser.error("--host must be a loopback address (127.0.0.1, localhost or ::1).")
+        if args.remote:
+            from ._remote import private_route, show_remote
+
+            if args.host not in ("127.0.0.1", "localhost"):
+                parser.error("--remote requires an IPv4 loopback host.")
+            try:
+                link = private_route(args.port)
+            except ValueError as error:
+                parser.error(str(error))
+            args.no_open = True
+            show_remote(args.port, link)
+
         try:
             serve(
                 args.filenames,
