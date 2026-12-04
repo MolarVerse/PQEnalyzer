@@ -1,7 +1,17 @@
 # Remote access over SSH and VPN
 
-Start with ``pqenalyzer web simulation.en --remote`` for a configured private Tailscale Serve link
-or an SSH command to run on your laptop. No network settings are changed.
+On the computer that holds your files, run the following command. Replace
+`simulation.en` with your energy file:
+
+```bash
+pqenalyzer web simulation.en --remote
+```
+
+If the terminal shows a QR code, scan it with a phone on the same tailnet.
+You can also open the printed private link on your laptop. If no private
+route is configured, run the printed SSH command on your laptop instead,
+then open the local address it prints. Leave the app and any SSH tunnel
+running while you work. No network settings are changed.
 
 Run PQEnalyzer beside the simulation files on the server and open its web
 interface in your desktop browser. The server reads and analyzes the original
