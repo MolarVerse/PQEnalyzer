@@ -3,6 +3,8 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+## [v0.13.0] - 2026-12-04
+
 - Use `--remote` at web startup for a private link or SSH instructions.
 - Live charts catch up automatically when PQ finishes writing an incomplete energy row.
 
