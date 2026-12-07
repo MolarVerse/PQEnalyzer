@@ -38,7 +38,7 @@ Choose Parameter, select any overlays, then open a plot window.
 | **Plot** / **Histogram** | Open a separate time-series or distribution window |
 | **Statistics** / **Time-series overlays** | Choose guides before plotting, or click an existing plot to edit it |
 | **Live Monitor** | Open the grid; double-click a panel to focus it; `f` fits the grid |
-| **Auto-Refresh** | Reread the last input file and update open plots |
+| **Auto-Refresh** | Update every open plot when any loaded file changes |
 | **Plot Size** | Scale plot text; drag a plot window's edge to resize it |
 
 In Plot, Histogram, or Live Monitor, clear **Show legend** in the bottom toolbar
@@ -46,6 +46,11 @@ to hide the labels without hiding the curves. Check it to bring the labels back.
 You can also press Tab to reach the checkbox and Space to switch it on or off.
 With more than eight entries, it starts unchecked. Each window keeps its own
 choice when the data refreshes.
+
+To compare two running jobs, run `pqenalyzer first.en second.en` on your desktop
+and leave **Auto-Refresh** checked. Either file can grow. **Last data update** shows
+when Desktop last loaded a change, not when the simulation last ran. If a row
+is incomplete, the plots keep their last good data until the writer finishes it.
 
 Desktop raw series and KDEs keep files separate; statistic overlays pool the
 files. **Difference (1 − 2)** subtracts file 2 from file 1 at matching time or
