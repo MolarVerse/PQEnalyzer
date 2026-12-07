@@ -1164,7 +1164,7 @@ def test_monitor_legend_choice_survives_refresh_and_grid_reflow():
 
 @pytest.mark.e2e
 @pytest.mark.parametrize("plot_class", [PlotTime, PlotHistogram, PlotDashboard])
-def test_native_toolbar_button_hides_and_restores_a_small_legend(plot_class):
+def test_native_legend_checkbox_works_from_keyboard(plot_class):
     if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
         pytest.skip("This test needs a display.")
     backend = plt.get_backend()
@@ -1177,15 +1177,27 @@ def test_native_toolbar_button_hides_and_restores_a_small_legend(plot_class):
         plot.figure.canvas.manager.show()
         plot.figure.canvas.get_tk_widget().update()
         control = plot.legend_control
-        button = control.button
-        assert button.winfo_viewable()
-        assert button["text"] == "Hide legend"
-        button.invoke()
-        plot.redraw()
-        assert not control.legend.get_visible()
-        assert button["text"] == "Show legend"
-        button.invoke()
-        assert control.legend.get_visible()
+        checkbox = control.checkbox
+        assert checkbox.winfo_viewable()
+        assert checkbox["text"] == "Show legend"
+        assert checkbox.instate(["selected"])
+        canvas = plot.figure.canvas.get_tk_widget()
+        canvas.focus_force()
+        canvas.update()
+        for _ in range(20):
+            widget = canvas.focus_get()
+            if widget == checkbox:
+                break
+            widget.event_generate("<Tab>")
+            canvas.update()
+        assert canvas.focus_get() == checkbox
+        for expected in [False, True]:
+            checkbox.event_generate("<KeyPress-space>")
+            checkbox.event_generate("<KeyRelease-space>")
+            canvas.update()
+            plot.refresh(show=False)
+            assert control.legend.get_visible() == expected
+            assert checkbox.instate(["selected"]) == expected
     finally:
         plt.close("all")
         plt.switch_backend(backend)

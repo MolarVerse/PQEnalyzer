@@ -10,13 +10,17 @@ class LegendControl:
         self.figure = figure
         self.legend = None
         self.preference = None
-        self.button = None
+        self.checkbox = None
         toolbar = figure.canvas.toolbar
         if hasattr(toolbar, "tk"):
-            from tkinter import ttk
+            from tkinter import BooleanVar, ttk
 
-            self.button = ttk.Button(toolbar, command=self.toggle)
-            self.button.pack(side="left", padx=4)
+            self.checked = BooleanVar(master=toolbar)
+            self.checkbox = ttk.Checkbutton(
+                toolbar, text="Show legend", variable=self.checked,
+                takefocus=True, command=self.toggle,
+            )
+            self.checkbox.pack(side="left", padx=(12, 4))
         self.attach(None)
 
     def attach(self, legend):
@@ -27,11 +31,9 @@ class LegendControl:
                 visible = len(legend.get_texts()) <= MAX_DEFAULT_ENTRIES
             legend.set_visible(visible)
             legend.set_in_layout(False)
-        if self.button is not None:
-            self.button.configure(
-                text="Hide legend" if visible and legend is not None else "Show legend",
-                state="disabled" if legend is None else "normal",
-            )
+        if self.checkbox is not None:
+            self.checked.set(legend is not None and visible)
+            self.checkbox.state(["disabled" if legend is None else "!disabled"])
 
     def toggle(self):
         if self.legend is not None:
