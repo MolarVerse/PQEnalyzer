@@ -1,3 +1,5 @@
+from pathlib import Path
+import shutil
 from types import SimpleNamespace
 
 import customtkinter as ctk
@@ -6,6 +8,7 @@ import pytest
 
 from PQEnalyzer.apps import app as app_module
 from PQEnalyzer.apps import app_layout
+from PQEnalyzer.readers import create_reader
 from PQEnalyzer.preferences import UserPreferences
 from PQEnalyzer.plots.options import PlotOptions
 
@@ -118,6 +121,7 @@ def make_app(auto_refresh=True):
     app.selected_plot = None
     app._App__syncing_plot_controls = False
     app._App__restoring_preferences = False
+    app._App__pending_files = set()
     app._App__file_watcher = None
     app._App__auto_refresh_after_id = None
     app._App__preferences_after_id = None
@@ -790,40 +794,6 @@ def test_statistics_controls_do_not_force_no_data_for_active_difference(
     assert calls[0].plot_main is False
 
 
-def test_refresh_applies_controls_to_selected_plot(monkeypatch):
-    app = make_app()
-    app.mean = FakeFlag(False)
-    app.median = FakeFlag(False)
-    app.cummulative_average = FakeFlag(False)
-    app.difference = FakeFlag(False)
-    app.running_average = FakeFlag(True)
-    app.plot_main_data = FakeFlag(False)
-    app.window_size = FakeEntry("15")
-
-    class SelectedPlot:
-
-        def __init__(self):
-            self.figure = SimpleNamespace(number=1)
-            self.options = PlotOptions()
-            self.refreshed = False
-
-        def refresh(self, show=True):
-            self.refreshed = True
-            self.show = show
-
-    plot = SelectedPlot()
-    app.selected_plot = plot
-    app.list_of_plots = [plot]
-    monkeypatch.setattr(app_module.plt, "get_fignums", lambda: [1])
-
-    app_module.App._App__refresh_plots(app)
-
-    assert plot.refreshed is True
-    assert plot.show is True
-    assert plot.options.running_average is True
-    assert plot.options.window_size == "15"
-
-
 def test_auto_refresh_control_starts_and_stops_file_watcher(monkeypatch):
     app = make_app(auto_refresh=True)
     status = FakeWidget()
@@ -832,9 +802,8 @@ def test_auto_refresh_control_starts_and_stops_file_watcher(monkeypatch):
 
     class FakeWatcher:
 
-        def __init__(self, filenames, callback):
+        def __init__(self, filenames):
             self.filenames = filenames
-            self.callback = callback
             self.started = False
             self.stopped = False
             created_watchers.append(self)
@@ -870,7 +839,7 @@ def test_auto_refresh_control_disables_toggle_when_watcher_unavailable(
 
     class FakeWatcher:
 
-        def __init__(self, filenames, callback):
+        def __init__(self, filenames):
             pass
 
         def start(self):
@@ -892,7 +861,7 @@ def test_auto_refresh_control_reports_polling_fallback(monkeypatch):
     class FakeWatcher:
         mode = "polling"
 
-        def __init__(self, filenames, callback):
+        def __init__(self, filenames):
             pass
 
         def start(self):
@@ -907,38 +876,58 @@ def test_auto_refresh_control_reports_polling_fallback(monkeypatch):
     )
 
 
-def test_auto_refresh_debounces_file_events():
-    app = make_app(auto_refresh=True)
-    calls = []
+def test_changed_files_are_read_once_for_all_plots(tmp_path, monkeypatch):
+    app = make_app()
+    paths = [tmp_path / name for name in ("first.en", "last.en")]
+    rows = Path("examples/md-01.en").read_bytes().splitlines(keepends=True)
+    for path in paths:
+        path.write_bytes(b"".join(rows[:5]))
+        shutil.copy("examples/md-01.info", path.with_suffix(".info"))
+    app.reader = create_reader([str(path) for path in paths])
+    read_file = app.reader._Reader__read_energy_file
+    reads = []
 
-    app._App__auto_refresh_after_id = "old"
-    app.after_cancel = lambda after_id: calls.append(("cancel", after_id))
-    app.after = lambda delay, callback: calls.append(
-        ("after", delay, callback.__name__)) or "new"
+    def record(filename):
+        reads.append(Path(filename))
+        return read_file(filename)
 
-    app_module.App._App__schedule_auto_refresh(app)
-
-    assert app._App__auto_refresh_after_id == "new"
-    assert calls == [
-        ("cancel", "old"),
-        ("after", 250, "__auto_refresh_plots"),
+    monkeypatch.setattr(app.reader, "_Reader__read_energy_file", record)
+    app.auto_refresh_status_label = FakeWidget()
+    frames = []
+    app.list_of_plots = [
+        SimpleNamespace(figure=SimpleNamespace(number=n), redraw=lambda: frames.append(
+            [len(energy.simulation_time) for energy in app.reader.energies]))
+        for n in (1, 2)
     ]
+    monkeypatch.setattr(app_module.plt, "get_fignums", lambda: [1, 2])
+    watcher = app_module.FileChangeWatcher(paths)
+    app._App__file_watcher = watcher
 
+    def change(path, data):
+        with path.open("ab") as output:
+            output.write(data)
+        for _ in range(2):
+            watcher.notify(SimpleNamespace(src_path=str(path), is_directory=False))
 
-def test_auto_refresh_redraws_open_plots_without_show(monkeypatch):
-    app = make_app(auto_refresh=True)
-    calls = []
+    change(paths[0], rows[5])
+    app._App__auto_refresh_plots()
+    assert reads == paths[:1]
+    assert frames == [[6, 5], [6, 5]]
+    assert "2 files · Last data update" in app.auto_refresh_status_label.configure_kwargs["text"]
 
-    class OpenPlot:
-        figure = SimpleNamespace(number=1)
+    change(paths[0], rows[6])
+    split = len(rows[5]) // 2
+    change(paths[1], rows[5][:split])
+    app._App__auto_refresh_plots()
+    assert reads == [paths[0], *paths]
+    assert len(frames) == 2
+    assert [len(e.simulation_time) for e in app.reader.energies] == [6, 5]
+    assert "last good" in app.auto_refresh_status_label.configure_kwargs["text"]
 
-        def refresh(self, show=True):
-            calls.append(show)
-
-    app.list_of_plots = [OpenPlot()]
-    monkeypatch.setattr(app_module.plt, "get_fignums", lambda: [1])
-
-    app_module.App._App__auto_refresh_plots(app)
-
-    assert app._App__auto_refresh_after_id is None
-    assert calls == [False]
+    change(paths[1], rows[5][split:])
+    app._App__auto_refresh_plots()
+    assert reads == [paths[0], *paths, *paths]
+    assert frames[-2:] == [[7, 6], [7, 6]]
+    app._App__auto_refresh_plots()
+    assert len(reads) == 5
+    assert len(frames) == 4

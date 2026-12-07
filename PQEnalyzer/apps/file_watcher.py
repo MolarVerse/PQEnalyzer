@@ -4,6 +4,7 @@ File-change watcher used by the GUI auto-refresh flow.
 
 import contextlib
 from pathlib import Path
+from threading import Lock
 
 from .._logging import get_logger
 
@@ -41,12 +42,13 @@ class _InputFileEventHandler(FileSystemEventHandler):
 
 class FileChangeWatcher:
     """
-    Watch loaded input files and call a callback when one changes.
+    Watch loaded input files and collect changes for the GUI.
     """
 
-    def __init__(self, filenames, callback):
+    def __init__(self, filenames):
         self.filenames = {Path(filename).resolve() for filename in filenames}
-        self.callback = callback
+        self._changed = set()
+        self._lock = Lock()
         self.observer = None
         self.mode = None
 
@@ -96,33 +98,20 @@ class FileChangeWatcher:
         self.__stop_observer()
 
     def notify(self, event) -> None:
-        """
-        Run the callback when a watchdog event belongs to a loaded file.
-        """
-
-        if self.__matches_loaded_file(event):
-            self.callback()
-
-    def __matches_loaded_file(self, event) -> bool:
-        """
-        Return whether an event path is one of the loaded files.
-        """
-
+        """Collect changed inputs without calling Tk from the observer thread."""
         if getattr(event, "is_directory", False):
-            return False
+            return
+        paths = {Path(path).resolve() for path in (
+            getattr(event, "src_path", None), getattr(event, "dest_path", None),
+        ) if path}
+        with self._lock:
+            self._changed.update(self.filenames.intersection(paths))
 
-        paths = [getattr(event, "src_path", None)]
-        destination = getattr(event, "dest_path", None)
-        if destination:
-            paths.append(destination)
-
-        for path in paths:
-            if path is None:
-                continue
-            if Path(path).resolve() in self.filenames:
-                return True
-
-        return False
+    def take_changes(self):
+        """Return each changed input once per GUI update."""
+        with self._lock:
+            changes, self._changed = self._changed, set()
+        return changes
 
     def __start_observer(self, observer_type, handler, directories):
         """

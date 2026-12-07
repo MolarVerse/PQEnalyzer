@@ -7,6 +7,8 @@ multi-file and live-refresh interface shared by PQEnalyzer's user interfaces.
 
 from PQAnalysis.io import read_optimizer_file
 
+from .changed_files import refreshed_energies
+
 
 class OptimizerReader:
     """
@@ -31,6 +33,11 @@ class OptimizerReader:
         energies = [
             self._read_optimizer_file(filename) for filename in self.filenames
         ]
+        self.energies = energies
+
+    def read_changed(self, paths):
+        """Replace changed inputs only after the whole batch parses."""
+        energies = refreshed_energies(self, paths, self._read_optimizer_file)
         self.energies = energies
 
     def read_last(self):
