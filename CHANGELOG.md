@@ -3,6 +3,8 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Desktop statistics controls now name the plot they edit.
+
 - Hide or show the legend in Desktop plots and Live Monitor. Large legends start hidden and no longer squeeze the plot.
 
 ## [v0.13.0] - 2026-12-04

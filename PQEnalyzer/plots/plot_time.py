@@ -30,6 +30,8 @@ class PlotTime(Plot):
         The main application object.
     """
 
+    plot_kind = "time series"
+
     def __init__(self, app):
         """
         Initialize a time-series plot window.
