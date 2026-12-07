@@ -10,6 +10,7 @@ from PQAnalysis.io import EnergyFileReader
 from PQAnalysis.physical_data import Energy
 from PQAnalysis.traj import MDEngineFormat
 
+from .changed_files import refreshed_energies
 from .energy_header import EnergyHeaderError, has_pq_header, read_pq_header
 
 
@@ -85,6 +86,12 @@ class Reader:
 
         self.__validate_energy_compatibility(energies)
 
+        self.energies = energies
+
+    def read_changed(self, paths):
+        """Replace changed inputs only after the whole batch parses."""
+        energies = refreshed_energies(self, paths, self.__read_energy_file)
+        self.__validate_energy_compatibility(energies)
         self.energies = energies
 
     def read_last(self):

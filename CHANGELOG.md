@@ -4,6 +4,7 @@
 ## [Unreleased]
 
 - Desktop statistics controls now name the plot they edit.
+- Desktop plots now update when any loaded input changes, not just the last file.
 
 - Hide or show the legend in Desktop plots and Live Monitor. Large legends start hidden and no longer squeeze the plot.
 

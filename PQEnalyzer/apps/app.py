@@ -2,6 +2,7 @@
 Graphical CustomTkinter application coordinator.
 """
 
+from datetime import datetime
 import math
 import signal
 
@@ -78,6 +79,7 @@ class App(ctk.CTk):
         self.__syncing_plot_controls = False
         self.__restoring_preferences = False
         self.__file_watcher = None
+        self.__pending_files = set()
         self.__auto_refresh_after_id = None
         self.__preferences_after_id = None
 
@@ -232,54 +234,33 @@ class App(ctk.CTk):
         self.__selected_info = new_info
         self.__schedule_preferences_save()
 
-    def __refresh_plots(self, show=True):
-        """
-        Refresh open plots and forget plots whose windows were closed.
-        """
-        selected_plot = self.__dict__.get("selected_plot")
-        if (
-            selected_plot is not None
-            and selected_plot.figure.number in plt.get_fignums()
-        ):
-            selected_plot.options = PlotOptions.from_app(self)
-
-        for plot in list(self.list_of_plots):
-
-            if plot.figure.number not in plt.get_fignums():
-                self.list_of_plots.remove(plot)
-                if plot is self.__dict__.get("selected_plot"):
-                    self.select_plot(None)
-                continue
-
-            plot.refresh(show=show)
-
-    def __schedule_auto_refresh(self):
-        """
-        Debounce file-change events into one GUI-thread refresh.
-        """
-
-        if not self.auto_refresh.get():
-            return None
-
-        if self.__auto_refresh_after_id is not None:
-            self.after_cancel(self.__auto_refresh_after_id)
-
-        self.__auto_refresh_after_id = self.after(
-            250,
-            self.__auto_refresh_plots,
-        )
-
-        return None
-
     def __auto_refresh_plots(self):
-        """
-        Refresh plots after a watched input file changes.
-        """
-
+        """Read changed inputs once, then redraw every window from that snapshot."""
         self.__auto_refresh_after_id = None
-        self.__refresh_plots(show=False)
+        watcher = self.__file_watcher
+        if watcher is None:
+            return
 
-        return None
+        changes = watcher.take_changes()
+        try:
+            if changes:
+                self.__pending_files.update(changes)
+                try:
+                    self.reader.read_changed(self.__pending_files)
+                except Exception as error:  # pylint: disable=broad-exception-caught
+                    logger.warning("Desktop refresh skipped: %s", error)
+                    self.__set_auto_refresh_status("Could not read update · Showing last good data")
+                    return
+
+                self.__pending_files.clear()
+                self.__redraw_plots(data_changed=True)
+                count = len(self.reader.filenames)
+                unit = "file" if count == 1 else "files"
+                self.__set_auto_refresh_status(
+                    f"{count} {unit} · Last data update {datetime.now():%H:%M:%S}"
+                )
+        finally:
+            self.__auto_refresh_after_id = self.after(250, self.__auto_refresh_plots)
 
     def __auto_refresh_control_event(self):
         """
@@ -307,12 +288,10 @@ class App(ctk.CTk):
         if self.__file_watcher is not None:
             return True
 
-        watcher = FileChangeWatcher(
-            self.reader.filenames,
-            self.__schedule_auto_refresh,
-        )
+        watcher = FileChangeWatcher(self.reader.filenames)
         if watcher.start():
             self.__file_watcher = watcher
+            self.__auto_refresh_after_id = self.after(250, self.__auto_refresh_plots)
             return True
         else:
             self.__set_checkbox(self.auto_refresh, False)
@@ -346,9 +325,9 @@ class App(ctk.CTk):
         if status_label is not None:
             status_label.configure(text=message)
 
-    def __redraw_plots(self):
+    def __redraw_plots(self, data_changed=False):
         """
-        Redraw open plots after visual-only GUI setting changes.
+        Redraw open plots from the shared reader snapshot.
         """
         for plot in list(self.list_of_plots):
 
@@ -358,6 +337,8 @@ class App(ctk.CTk):
                     self.select_plot(None)
                 continue
 
+            if data_changed and isinstance(plot, PlotHistogram):
+                plot.invalidate_data_cache()
             plot.redraw()
 
     def __plot_button_event(self, event):
