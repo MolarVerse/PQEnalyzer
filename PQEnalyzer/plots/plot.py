@@ -11,6 +11,7 @@ from ..energy_access import parameter_unit_for_energies
 from ..preferences import plot_scale_action
 from .features import PLOT_FEATURES
 from .labels import parameter_label
+from .legend import LegendControl
 from .options import PlotOptions
 from .theme import apply_figure_theme, apply_matplotlib_theme
 
@@ -77,6 +78,7 @@ class Plot(metaclass=ABCMeta):
             else SINGLE_PLOT_FIGURE_SIZE
         )
         self.figure = plt.figure(figsize=figure_size)
+        self.legend_control = LegendControl(self.figure)
         self.ax = self.figure.add_subplot(111)
         self.apply_theme()
         self.figure.canvas.mpl_connect("button_press_event",
@@ -332,6 +334,7 @@ class Plot(metaclass=ABCMeta):
         self.statistics(self.info_parameter)
 
         self.labels(self.info_parameter)
+        self.legend_control.attach(self.ax.get_legend())
         self.apply_theme()
         self.__fit_layout()
 

@@ -41,6 +41,11 @@ Choose Parameter, select any overlays, then open a plot window.
 | **Auto-Refresh** | Reread the last input file and update open plots |
 | **Plot Size** | Scale plot text; drag a plot window's edge to resize it |
 
+To see the curves without the legend, click **Hide legend** in the toolbar
+at the bottom of the plot or Live Monitor. Click **Show legend** to bring it
+back. With more than eight entries, the legend starts hidden. All series stay
+plotted, and refreshing keeps your choice for that window.
+
 Desktop raw series and KDEs keep files separate; statistic overlays pool the
 files. **Difference (1 − 2)** subtracts file 2 from file 1 at matching time or
 step values, with exactly two files and no interpolation.

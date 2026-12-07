@@ -19,6 +19,7 @@ from ..energy_access import (
 )
 from ..preferences import plot_scale_action
 from .labels import parameter_label, unique_path_labels
+from .legend import LegendControl
 from .theme import (
     apply_figure_theme,
     apply_matplotlib_theme,
@@ -76,6 +77,7 @@ class PlotDashboard:
             else default_figure_size
         )
         self.figure = plt.figure(figsize=figure_size)
+        self.legend_control = LegendControl(self.figure)
         self._canvas_size = tuple(
             dimension * self.figure.dpi
             for dimension in self.figure.get_size_inches()
@@ -360,7 +362,7 @@ class PlotDashboard:
             label for label in file_labels if label in handles_by_label
         ]
         if labels:
-            self.figure.legend(
+            legend = self.figure.legend(
                 [handles_by_label[label] for label in labels],
                 labels,
                 loc="upper right",
@@ -372,8 +374,10 @@ class PlotDashboard:
                 ),
                 frameon=True,
             )
+            self.legend_control.attach(legend)
             return
 
+        self.legend_control.attach(None)
         logger.warning("No data to plot.")
 
     def __apply_shared_x_limits(self):
