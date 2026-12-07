@@ -3,6 +3,8 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Hide or show the legend in Desktop plots and Live Monitor. Large legends start hidden and no longer squeeze the plot.
+
 ## [v0.13.0] - 2026-12-04
 
 - Use `--remote` at web startup for a private link or SSH instructions.

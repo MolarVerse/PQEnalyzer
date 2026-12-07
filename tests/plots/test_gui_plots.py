@@ -1,6 +1,9 @@
 import math
+import os
+import sys
 from types import SimpleNamespace
 
+import pytest
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -1121,3 +1124,80 @@ def test_dashboard_refresh_keeps_existing_plot_on_read_error(caplog):
     assert "Dashboard refresh skipped: file is being written" in caplog.text
     assert "refresh skipped: file is being written" in plot.subtitle_text.get_text()
     assert len(plot.axes[0].lines) == 1
+
+
+def test_many_series_keep_the_resized_plot_and_y_label_visible():
+    plot = PlotTime(FakeApp([FakeEnergy([1, 2, 3])] * 60))
+    plot.info_parameter = "PARAMETER"
+    plot.plot_data()
+    plot.figure.set_size_inches(11, 8.98)
+    plot._Plot__apply_pending_resize()
+    plot.figure.canvas.draw()
+    assert not plot.ax.get_legend().get_visible()
+    assert plot.ax.bbox.height > plot.figure.bbox.height * 0.7
+    assert plot.ax.yaxis.label.get_window_extent().x0 >= 0
+    assert len(plot.ax.lines) == 60
+
+    plot.legend_control.toggle()
+    plot.redraw()
+    assert plot.ax.get_legend().get_visible()
+    assert not plot.ax.get_legend().get_in_layout()
+    plot.legend_control.toggle()
+    plot.refresh(show=False)
+    assert not plot.ax.get_legend().get_visible()
+    assert len(plot.ax.lines) == 60
+
+
+def test_monitor_legend_choice_survives_refresh_and_grid_reflow():
+    plot = PlotDashboard(FakeApp([FakeDashboardEnergy()] * 10))
+    plot.redraw()
+    assert not plot.figure.legends[0].get_visible()
+    plot.legend_control.toggle()
+    plot.figure.set_size_inches(4, 10)
+    plot.refresh(show=False)
+    assert plot.figure.legends[0].get_visible()
+    assert len(plot.figure.legends[0].get_texts()) == 10
+    plot.legend_control.toggle()
+    assert not plot.figure.legends[0].get_visible()
+    assert len(plot.axes[0].lines) == 10
+
+
+@pytest.mark.e2e
+@pytest.mark.parametrize("plot_class", [PlotTime, PlotHistogram, PlotDashboard])
+def test_native_legend_checkbox_works_from_keyboard(plot_class):
+    if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
+        pytest.skip("This test needs a display.")
+    backend = plt.get_backend()
+    try:
+        plt.switch_backend("TkAgg")
+        app = FakeApp([FakeDashboardEnergy()])
+        plot = plot_class(app)
+        plot.info_parameter = "TEMPERATURE"
+        plot.redraw()
+        plot.figure.canvas.manager.show()
+        plot.figure.canvas.get_tk_widget().update()
+        control = plot.legend_control
+        checkbox = control.checkbox
+        assert checkbox.winfo_viewable()
+        assert checkbox["text"] == "Show legend"
+        assert checkbox.instate(["selected"])
+        canvas = plot.figure.canvas.get_tk_widget()
+        canvas.focus_force()
+        canvas.update()
+        for _ in range(20):
+            widget = canvas.focus_get()
+            if widget == checkbox:
+                break
+            widget.event_generate("<Tab>")
+            canvas.update()
+        assert canvas.focus_get() == checkbox
+        for expected in [False, True]:
+            checkbox.event_generate("<KeyPress-space>")
+            checkbox.event_generate("<KeyRelease-space>")
+            canvas.update()
+            plot.refresh(show=False)
+            assert control.legend.get_visible() == expected
+            assert checkbox.instate(["selected"]) == expected
+    finally:
+        plt.close("all")
+        plt.switch_backend(backend)

@@ -41,6 +41,12 @@ Choose Parameter, select any overlays, then open a plot window.
 | **Auto-Refresh** | Reread the last input file and update open plots |
 | **Plot Size** | Scale plot text; drag a plot window's edge to resize it |
 
+In Plot, Histogram, or Live Monitor, clear **Show legend** in the bottom toolbar
+to hide the labels without hiding the curves. Check it to bring the labels back.
+You can also press Tab to reach the checkbox and Space to switch it on or off.
+With more than eight entries, it starts unchecked. Each window keeps its own
+choice when the data refreshes.
+
 Desktop raw series and KDEs keep files separate; statistic overlays pool the
 files. **Difference (1 − 2)** subtracts file 2 from file 1 at matching time or
 step values, with exactly two files and no interpolation.

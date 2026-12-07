@@ -200,6 +200,9 @@ def main():
         except KeyboardInterrupt:
             raise SystemExit(130) from None
     else:
+        import matplotlib
+
+        matplotlib.use("TkAgg")
         from .apps import App
 
         app = App(reader)
