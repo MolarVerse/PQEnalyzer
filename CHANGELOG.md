@@ -3,6 +3,8 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Desktop plots now update when any loaded input changes, not just the last file.
+- Desktop statistics controls now name the plot they edit.
 - Clarify that the Desktop scale changes plot text and that the running average window counts samples.
 
 - Hide or show the legend in Desktop plots and Live Monitor. Large legends start hidden and no longer squeeze the plot.

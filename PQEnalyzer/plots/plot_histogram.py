@@ -40,6 +40,8 @@ class PlotHistogram(Plot):
 
     """
 
+    plot_kind = "histogram"
+
     def __init__(self, app):
         """
         Initialize a histogram plot window.

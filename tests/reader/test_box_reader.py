@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pytest
 from PQAnalysis.core.cell import Cell
@@ -57,6 +59,11 @@ def test_box_reader_supports_multiple_files_and_refresh():
     assert reader.energies[-1] is not original_last
     np.testing.assert_allclose(reader.energies[-1].data["BOX-Y"],
                                np.array([22.1, 22.0, 22.3, 22.6, 22.8]))
+
+    refreshed_last = reader.energies[-1]
+    reader.read_changed({Path(reader.filenames[0]).resolve()})
+    assert reader.energies[0] is not original_first
+    assert reader.energies[-1] is refreshed_last
 
 
 def test_box_reader_rejects_empty_input():

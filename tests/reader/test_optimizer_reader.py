@@ -71,6 +71,11 @@ def test_optimizer_reader_supports_multiple_files_and_live_refresh(tmp_path):
     assert len(reader.energies[-1].simulation_time) == 12
     assert reader.energies[-1].simulation_time[-1] == 12
 
+    refreshed_last = reader.energies[-1]
+    reader.read_changed({first})
+    assert reader.energies[0] is not original_first
+    assert reader.energies[-1] is refreshed_last
+
 
 def test_optimizer_reader_rejects_empty_filename_list():
     with pytest.raises(ValueError, match="list of filenames is empty"):

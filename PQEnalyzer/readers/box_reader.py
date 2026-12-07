@@ -12,6 +12,8 @@ import warnings
 import numpy as np
 from PQAnalysis.core.cell import Cell
 
+from .changed_files import refreshed_energies
+
 try:  # pragma: no cover
     from PQAnalysis.io import BoxReader as PQANALYSIS_BOX_READER
 except ImportError:  # pragma: no cover
@@ -107,6 +109,11 @@ class BoxReader:
         self.energies = [
             self.__read_box_file(filename) for filename in self.filenames
         ]
+
+    def read_changed(self, paths):
+        """Replace changed inputs only after the whole batch parses."""
+        energies = refreshed_energies(self, paths, self.__read_box_file)
+        self.energies = energies
 
     def read_last(self):
         """

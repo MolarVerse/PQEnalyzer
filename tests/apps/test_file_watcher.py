@@ -7,8 +7,7 @@ from PQEnalyzer.apps.file_watcher import FileChangeWatcher
 
 def test_file_change_watcher_notifies_for_loaded_file(tmp_path):
     energy_file = tmp_path / "run.en"
-    calls = []
-    watcher = FileChangeWatcher([energy_file], lambda: calls.append("run"))
+    watcher = FileChangeWatcher([energy_file])
     event = SimpleNamespace(
         event_type="modified",
         is_directory=False,
@@ -17,14 +16,14 @@ def test_file_change_watcher_notifies_for_loaded_file(tmp_path):
 
     watcher.notify(event)
 
-    assert calls == ["run"]
+    assert watcher.take_changes() == {energy_file}
+    assert watcher.take_changes() == set()
 
 
 def test_file_change_watcher_notifies_for_moved_destination(tmp_path):
     energy_file = tmp_path / "run.en"
     replacement = tmp_path / ".run.en.tmp"
-    calls = []
-    watcher = FileChangeWatcher([energy_file], lambda: calls.append("run"))
+    watcher = FileChangeWatcher([energy_file])
     event = SimpleNamespace(
         event_type="moved",
         is_directory=False,
@@ -34,21 +33,21 @@ def test_file_change_watcher_notifies_for_moved_destination(tmp_path):
 
     watcher.notify(event)
 
-    assert calls == ["run"]
+    assert watcher.take_changes() == {energy_file}
+    assert watcher.take_changes() == set()
 
 
 def test_file_change_watcher_ignores_directories_and_unloaded_files(tmp_path):
     energy_file = tmp_path / "run.en"
     other_file = tmp_path / "other.en"
-    calls = []
-    watcher = FileChangeWatcher([energy_file], lambda: calls.append("run"))
+    watcher = FileChangeWatcher([energy_file])
 
     watcher.notify(
         SimpleNamespace(is_directory=True, src_path=str(energy_file)))
     watcher.notify(
         SimpleNamespace(is_directory=False, src_path=str(other_file)))
 
-    assert calls == []
+    assert watcher.take_changes() == set()
 
 
 def test_file_change_watcher_schedules_unique_parent_directories(
@@ -74,7 +73,7 @@ def test_file_change_watcher_schedules_unique_parent_directories(
 
     monkeypatch.setattr(file_watcher, "Observer", FakeObserver)
 
-    watcher = FileChangeWatcher([first, second, third], lambda: None)
+    watcher = FileChangeWatcher([first, second, third])
 
     assert watcher.start() is True
     watcher.stop()
@@ -93,7 +92,7 @@ def test_file_change_watcher_schedules_unique_parent_directories(
 def test_file_change_watcher_reports_unavailable_observer(monkeypatch):
     monkeypatch.setattr(file_watcher, "Observer", None)
 
-    watcher = FileChangeWatcher(["run.en"], lambda: None)
+    watcher = FileChangeWatcher(["run.en"])
 
     assert watcher.start() is False
 
@@ -142,7 +141,7 @@ def test_file_change_watcher_falls_back_after_native_resource_error(
         "PollingObserver",
         FakePollingObserver,
     )
-    watcher = FileChangeWatcher([energy_file], lambda: None)
+    watcher = FileChangeWatcher([energy_file])
 
     assert watcher.start() is True
     assert watcher.mode == "polling"
@@ -180,7 +179,7 @@ def test_file_change_watcher_reports_failed_polling_fallback(
 
     monkeypatch.setattr(file_watcher, "Observer", FailingObserver)
     monkeypatch.setattr(file_watcher, "PollingObserver", FailingObserver)
-    watcher = FileChangeWatcher([tmp_path / "run.en"], lambda: None)
+    watcher = FileChangeWatcher([tmp_path / "run.en"])
 
     assert watcher.start() is False
     assert watcher.observer is None
