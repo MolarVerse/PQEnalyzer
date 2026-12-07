@@ -212,6 +212,7 @@ def test_sidebar_exposes_exact_plot_scale_presets(monkeypatch):
     view = app_layout.SidebarView(app, scale_selections.append)
     view.plot_scale_optionemenu.kwargs["command"]("100%")
 
+    assert view.plot_scale_label.kwargs["text"] == "Plot text size:"
     assert scale_selections == ["100%"]
     assert "95%" in view.plot_scale_optionemenu.kwargs["values"]
     assert "100%" in view.plot_scale_optionemenu.kwargs["values"]
@@ -437,6 +438,7 @@ def test_statistics_controls_view_exposes_plot_state_attributes(monkeypatch):
     assert app.cummulative_average is view.cumulative_average
     assert app.difference is view.difference
     assert app.running_average is view.running_average
+    assert view.window_size_label.kwargs["text"] == "Window length (samples):"
     assert app.window_size is view.window_size
     assert view.mean.args[0] is view.statistics_frame
     assert view.median.args[0] is view.statistics_frame
