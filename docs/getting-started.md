@@ -41,6 +41,11 @@ Choose Parameter, select any overlays, then open a plot window.
 | **Auto-Refresh** | Update every open plot when any loaded file changes |
 | **Plot Size** | Scale plot text; drag a plot window's edge to resize it |
 
+To add a mean line to just one window, click inside that plot. Check that
+**Editing:** above Statistics names the quantity and plot type you want, then
+check **Mean**. Other open plots stay unchanged. When the label says
+**Settings for the next plot**, your choices apply to the next plot you open.
+
 In Plot, Histogram, or Live Monitor, clear **Show legend** in the bottom toolbar
 to hide the labels without hiding the curves. Check it to bring the labels back.
 You can also press Tab to reach the checkbox and Space to switch it on or off.

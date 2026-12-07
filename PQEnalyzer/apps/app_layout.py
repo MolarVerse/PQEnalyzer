@@ -435,6 +435,8 @@ class StatisticsControlsView:
     code created inline.
     """
 
+    NO_TARGET = "Settings for the next plot"
+
     def __init__(self, app, statistics_changed_callback=None):
         self.app = app
         self.statistics_changed_callback = statistics_changed_callback
@@ -448,8 +450,13 @@ class StatisticsControlsView:
         self.frame.grid_rowconfigure(2, weight=1)
         self.frame.grid_columnconfigure(0, weight=1)
 
+        self.edit_target = ctk.CTkLabel(
+            self.frame, text=self.NO_TARGET, anchor="w", justify="left", wraplength=250,
+        )
+        self.edit_target.grid(row=0, column=0, padx=10, pady=(4, 0), sticky="ew")
+
         self.statistics_frame = ctk.CTkFrame(self.frame)
-        self.statistics_frame.grid(row=0,
+        self.statistics_frame.grid(row=1,
                                    column=0,
                                    sticky="nsew",
                                    padx=0,
@@ -457,7 +464,7 @@ class StatisticsControlsView:
         self.statistics_frame.grid_columnconfigure(0, weight=1)
 
         self.time_series_frame = ctk.CTkFrame(self.frame)
-        self.time_series_frame.grid(row=1,
+        self.time_series_frame.grid(row=2,
                                     column=0,
                                     sticky="nsew",
                                     padx=0,
@@ -533,6 +540,7 @@ class StatisticsControlsView:
         # Apply the shared widget style.
         _style_flat_mono_widgets([
             self.frame,
+            self.edit_target,
             self.statistics_frame,
             self.time_series_frame,
             self.label,

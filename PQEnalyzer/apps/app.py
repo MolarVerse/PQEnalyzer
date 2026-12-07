@@ -392,6 +392,11 @@ class App(ctk.CTk):
             plot = None
 
         self.selected_plot = plot
+        view = self.statistics_controls_view
+        view.edit_target.configure(text=(
+            view.NO_TARGET if plot is None
+            else f"Editing: {plot.info_parameter} {plot.plot_kind}"
+        ))
         if plot is None:
             return
 

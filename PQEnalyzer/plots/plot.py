@@ -92,6 +92,8 @@ class Plot(metaclass=ABCMeta):
             self.__resize_event,
         )
 
+        self.figure.canvas.mpl_connect("close_event", self.__close_plot)
+
         # set the signal handler
         signal.signal(
             signal.SIGINT,
@@ -256,6 +258,10 @@ class Plot(metaclass=ABCMeta):
             return
 
         self.app.select_plot(self)
+
+    def __close_plot(self, _event):
+        if getattr(self.app, "selected_plot", None) is self:
+            self.app.select_plot(None)
 
     def __key_press_event(self, event):
         """

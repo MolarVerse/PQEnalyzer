@@ -119,6 +119,8 @@ def make_app(auto_refresh=True):
     app.reader = SimpleNamespace(filenames=["/tmp/md.en"])
     app.list_of_plots = []
     app.selected_plot = None
+    app.statistics_controls_view = SimpleNamespace(
+        edit_target=FakeWidget(), NO_TARGET=app_layout.StatisticsControlsView.NO_TARGET)
     app._App__syncing_plot_controls = False
     app._App__restoring_preferences = False
     app._App__pending_files = set()
@@ -711,6 +713,7 @@ def test_select_plot_syncs_plot_options_to_controls(monkeypatch):
     app.window_size = FakeEntry("")
 
     plot = SimpleNamespace(
+        info_parameter="TEMPERATURE", plot_kind="time series",
         figure=SimpleNamespace(number=1),
         options=PlotOptions(
             mean=True,
