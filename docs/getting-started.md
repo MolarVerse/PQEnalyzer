@@ -39,7 +39,8 @@ Choose Parameter, select any overlays, then open a plot window.
 | **Statistics** / **Time-series overlays** | Choose guides before plotting, or click an existing plot to edit it |
 | **Live Monitor** | Open the grid; double-click a panel to focus it; `f` fits the grid |
 | **Auto-Refresh** | Reread the last input file and update open plots |
-| **Plot Size** | Scale plot text; drag a plot window's edge to resize it |
+| **Plot text size** | Make plot labels larger or smaller without resizing the window |
+| **Window length (samples)** | Turn on **Running Average**, then enter how many consecutive samples to average. For example, enter `10` to average ten recorded values at a time. |
 
 In Plot, Histogram, or Live Monitor, clear **Show legend** in the bottom toolbar
 to hide the labels without hiding the curves. Check it to bring the labels back.

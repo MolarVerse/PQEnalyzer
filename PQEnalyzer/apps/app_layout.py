@@ -218,7 +218,7 @@ class SidebarView:
 
         self.plot_scale_label = ctk.CTkLabel(
             self.frame,
-            text="Plot Size:",
+            text="Plot text size:",
             anchor="w",
         )
         self.plot_scale_label.grid(
@@ -501,7 +501,7 @@ class StatisticsControlsView:
 
         self.window_size = None
         self.window_size_label = ctk.CTkLabel(self.time_series_frame,
-                                              text="Window Size:",
+                                              text="Window length (samples):",
                                               anchor="w")
         self.window_size_label.grid(row=len(TIME_SERIES_FEATURES) + 1,
                                     column=0,

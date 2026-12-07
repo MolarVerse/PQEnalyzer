@@ -3,6 +3,8 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Clarify that the Desktop scale changes plot text and that the running average window counts samples.
+
 - Hide or show the legend in Desktop plots and Live Monitor. Large legends start hidden and no longer squeeze the plot.
 
 ## [v0.13.0] - 2026-12-04
