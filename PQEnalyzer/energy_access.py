@@ -238,6 +238,33 @@ def concatenate_parameter(energies: list, info_parameter: str) -> np.ndarray:
         ])
 
 
+def _separate_order(energies: list):
+    """
+    Return the time order of non-overlapping segments, else ``None``.
+    """
+
+    ranges = []
+    for energy in energies:
+        time = np.asarray(simulation_time(energy), dtype=float)
+        if time.size == 0 or not np.all(np.isfinite(time)):
+            return None
+        ranges.append((time[0], time[-1]))
+
+    order = sorted(range(len(energies)), key=lambda index: ranges[index][0])
+    for previous, current in zip(order, order[1:]):
+        if ranges[previous][1] >= ranges[current][0]:
+            return None
+    return order
+
+
+def segments_are_separate(energies: list) -> bool:
+    """
+    Return whether the files cover separate, non-overlapping time ranges.
+    """
+
+    return _separate_order(energies) is not None
+
+
 def time_ordered_segments(energies: list) -> list:
     """
     Return separate time segments in time order, else keep the given order.
@@ -245,17 +272,9 @@ def time_ordered_segments(energies: list) -> list:
     Overlapping files (restarts, replicas) keep their command-line order.
     """
 
-    ranges = []
-    for energy in energies:
-        time = np.asarray(simulation_time(energy), dtype=float)
-        if time.size == 0 or not np.all(np.isfinite(time)):
-            return list(energies)
-        ranges.append((time[0], time[-1]))
-
-    order = sorted(range(len(energies)), key=lambda index: ranges[index][0])
-    for previous, current in zip(order, order[1:]):
-        if ranges[previous][1] >= ranges[current][0]:
-            return list(energies)
+    order = _separate_order(energies)
+    if order is None:
+        return list(energies)
     return [energies[index] for index in order]
 
 

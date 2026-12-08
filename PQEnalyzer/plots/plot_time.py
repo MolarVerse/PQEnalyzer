@@ -4,14 +4,11 @@ Time-series plotting for PQ energy parameters.
 
 from ..energy_access import (
     axis_label,
-    has_parameter,
     parameter_unit,
     parameter_unit_for_energies,
-    series,
 )
 from .._logging import get_logger
 from .features import iter_time_series_overlays, overlay_reason
-from .labels import unique_path_labels
 from .plot import Plot
 from .theme import series_color
 from .value_readout import latest_value_label
@@ -64,20 +61,15 @@ class PlotTime(Plot):
         None
         """
 
-        labels = unique_path_labels(self.reader.filenames)
-        for i, energy in enumerate(self.reader.energies):
-            if not has_parameter(energy, info_parameter):
-                continue
-
-            energy_series = series(energy, info_parameter)
-            unit = parameter_unit(energy, info_parameter)
+        for group in self.series_groups(info_parameter):
+            unit = parameter_unit(group.energies[0], info_parameter)
             self.ax.plot(
-                energy_series.time,
-                energy_series.values,
-                label=latest_value_label(labels[i], energy_series.values,
+                group.series.time,
+                group.series.values,
+                label=latest_value_label(group.label, group.series.values,
                                          unit),
                 color=series_color(
-                    i,
+                    group.color_index,
                     getattr(self.app, "appearance_mode", None),
                 ),
                 linewidth=1.6,

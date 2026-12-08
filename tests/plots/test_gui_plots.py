@@ -1269,3 +1269,69 @@ def test_histogram_skips_empty_file():
     plot.main_data("PARAMETER")
 
     assert [line.get_label() for line in plot.ax.lines] == ["series-1.en KDE"]
+
+
+def _segments(count):
+    energies = []
+    for index in range(count):
+        energy = FakeEnergy([index, index + 1])
+        energy.simulation_time = np.array([2 * index + 1, 2 * index + 2])
+        energies.append(energy)
+    return energies
+
+
+def test_join_starts_on_for_many_separate_segments():
+    from PQEnalyzer.plots.series_groups import default_joined
+
+    assert default_joined(_segments(9)) is True
+    assert default_joined(_segments(8)) is False
+    assert default_joined([FakeEnergy([1, 2])] * 9) is False
+
+
+@pytest.mark.parametrize("plot_type", [PlotTime, PlotHistogram])
+def test_join_files_draws_one_series(plot_type):
+    app = FakeApp(_segments(3))
+    app.plot_main_data.set(False)
+    plot = plot_type(app)
+    plot.info_parameter = "PARAMETER"
+    assert plot.join_control.joined is False
+
+    plot.plot_data()
+    assert len(plot.ax.lines) == 3
+
+    plot.join_control.set_joined(True)
+
+    assert len(plot.ax.lines) == 1
+    assert plot.ax.lines[0].get_label().startswith("3 files joined")
+
+
+def test_joined_time_series_runs_through_every_file():
+    app = FakeApp(_segments(3))
+    app.plot_main_data.set(False)
+    plot = PlotTime(app)
+    plot.info_parameter = "PARAMETER"
+    plot.join_control.set_joined(True)
+
+    np.testing.assert_array_equal(plot.ax.lines[0].get_xdata(), np.arange(1, 7))
+    np.testing.assert_array_equal(plot.ax.lines[0].get_ydata(),
+                                  [0, 1, 1, 2, 2, 3])
+
+
+def test_single_file_has_no_join_control():
+    assert PlotTime(FakeApp([FakeEnergy([1, 2])])).join_control is None
+
+
+def test_dashboard_join_files_draws_one_line_per_panel():
+    first, second = FakeDashboardEnergy(), FakeDashboardEnergy()
+    for key in ("SIMULATION-TIME",):
+        second.data[key] = np.array([4, 5, 6])
+    second.simulation_time = second.data["SIMULATION-TIME"]
+    plot = PlotDashboard(FakeApp([first, second]))
+    plot.redraw()
+    assert len(plot.axes[0].lines) == 2
+
+    plot.join_control.set_joined(True)
+
+    assert len(plot.axes[0].lines) == 1
+    assert [text.get_text() for text in plot.figure.legends[0].get_texts()] == [
+        "2 files joined"]

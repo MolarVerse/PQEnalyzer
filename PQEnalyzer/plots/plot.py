@@ -11,8 +11,10 @@ from ..energy_access import parameter_unit_for_energies, simulation_time
 from ..preferences import plot_scale_action
 from .features import PLOT_FEATURES
 from .labels import parameter_label
+from .join import JoinControl
 from .legend import LegendControl
 from .options import PlotOptions
+from .series_groups import default_joined, series_groups
 from .theme import (
     apply_figure_theme,
     apply_matplotlib_theme,
@@ -83,6 +85,10 @@ class Plot(metaclass=ABCMeta):
         )
         self.figure = plt.figure(figsize=figure_size)
         self.legend_control = LegendControl(self.figure)
+        self.join_control = (
+            JoinControl(self.figure, default_joined(self.reader.energies),
+                        self.redraw)
+            if len(self.reader.filenames) > 1 else None)
         self.ax = self.figure.add_subplot(111)
         self.apply_theme()
         self.figure.canvas.mpl_connect("button_press_event",
@@ -378,6 +384,15 @@ class Plot(metaclass=ABCMeta):
         legend_options.update(kwargs)
         self.ax.legend(**legend_options)
         return True
+
+    def series_groups(self, info_parameter: str) -> list:
+        """
+        Return the series this window draws, joined or one per file.
+        """
+
+        joined = self.join_control is not None and self.join_control.joined
+        return series_groups(self.reader.filenames, self.reader.energies,
+                             info_parameter, joined)
 
     def show_note(self, message: str) -> None:
         """
