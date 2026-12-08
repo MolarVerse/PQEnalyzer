@@ -1,3 +1,4 @@
+import gc
 import inspect
 import logging
 import shutil
@@ -53,3 +54,10 @@ def terminal_log_fixture(caplog):
     finally:
         event_logger.removeHandler(caplog.handler)
         event_logger.setLevel(previous_level)
+
+
+@pytest.fixture(autouse=True)
+def collect_tk_objects_on_main_thread(request):
+    """Free leftover Tk objects before web tests start worker threads."""
+    if "web" in request.node.nodeid:
+        gc.collect()
