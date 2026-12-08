@@ -1337,24 +1337,27 @@ def test_dashboard_join_files_draws_one_line_per_panel():
         "2 files joined"]
 
 
-def test_line_picker_highlights_one_file_and_names_it():
-    from types import SimpleNamespace as Event
+def test_line_picker_highlights_nearest_file_and_names_it():
+    from matplotlib.backend_bases import MouseEvent
 
-    app = FakeApp([FakeEnergy([1, 2, 3]), FakeEnergy([3, 2, 1])])
+    app = FakeApp([FakeEnergy([1, 2, 3]), FakeEnergy([1.1, 2.2, 3.3])])
     app.plot_main_data.set(False)
     plot = PlotTime(app)
     plot.info_parameter = "PARAMETER"
     plot.plot_data()
+    plot.figure.canvas.draw()
     first, second = plot.ax.lines
-    mouse = Event(button=1, dblclick=False)
 
-    plot.line_picker._LinePicker__pick(
-        Event(mouseevent=mouse, artist=second, ind=[1]))
-    plot.line_picker._LinePicker__press(mouse)
+    def click(x, y):
+        px, py = plot.ax.transData.transform((x, y))
+        event = MouseEvent("button_press_event", plot.figure.canvas, px, py,
+                           button=1)
+        plot.figure.canvas.callbacks.process("button_press_event", event)
 
-    assert plot.line_picker.annotation.get_text() == "series-1.en\n2 at 2"
+    click(2, 2.19)
+    assert plot.line_picker.annotation.get_text() == "series-1.en\n2.2 at 2"
     assert first.get_alpha() < 0.5
 
-    plot.line_picker._LinePicker__press(Event(button=1, dblclick=False))
+    click(1, 3.3)
     assert plot.line_picker.annotation is None
     assert first.get_alpha() == 0.92

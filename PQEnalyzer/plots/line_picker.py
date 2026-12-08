@@ -17,8 +17,6 @@ class LinePicker:
         self.selected = None
         self.point = None
         self.annotation = None
-        self._picked_event = None
-        figure.canvas.mpl_connect("pick_event", self.__pick)
         figure.canvas.mpl_connect("button_press_event", self.__press)
 
     def arm(self):
@@ -26,7 +24,6 @@ class LinePicker:
         for ax in self.figure.axes:
             for line in ax.lines:
                 if _name(line):
-                    line.set_picker(True)
                     line.set_pickradius(PICK_RADIUS)
         self.__show()
 
@@ -36,25 +33,19 @@ class LinePicker:
         self.__show()
         self.figure.canvas.draw_idle()
 
-    def __pick(self, event):
-        mouse = getattr(event, "mouseevent", None)
-        if mouse is None or mouse is self._picked_event:
+    def __press(self, event):
+        if getattr(event, "dblclick", False) or getattr(event, "button", 1) != 1:
             return
-        line = event.artist
-        if not _name(line):
+        hit = _nearest_line(event)
+        if hit is None:
+            if self.selected is not None:
+                self.clear()
             return
-        self._picked_event = mouse
+        line, index = hit
         self.selected = _name(line)
-        index = int(np.asarray(event.ind)[0]) if len(event.ind) else -1
         self.point = (line.axes, index)
         self.__show()
         self.figure.canvas.draw_idle()
-
-    def __press(self, event):
-        if event is self._picked_event or getattr(event, "dblclick", False):
-            return
-        if getattr(event, "button", 1) == 1 and self.selected is not None:
-            self.clear()
 
     def __show(self):
         if self.annotation is not None:
@@ -112,3 +103,23 @@ def _name(line):
 
 def _number(value):
     return f"{value:.6g}" if np.isfinite(value) else "n/a"
+
+
+def _nearest_line(event):
+    """Return the clicked line closest to the pointer and its nearest point."""
+    ax = getattr(event, "inaxes", None)
+    if ax is None or event.x is None:
+        return None
+    best = None
+    for line in ax.lines:
+        if not _name(line) or not line.get_visible() or not line.contains(event)[0]:
+            continue
+        x, y = (np.asarray(data, dtype=float) for data in line.get_data())
+        if x.size == 0:
+            continue
+        points = ax.transData.transform(np.column_stack([x, y]))
+        distances = np.hypot(points[:, 0] - event.x, points[:, 1] - event.y)
+        index = int(np.nanargmin(distances))
+        if best is None or distances[index] < best[0]:
+            best = (distances[index], line, index)
+    return None if best is None else best[1:]
