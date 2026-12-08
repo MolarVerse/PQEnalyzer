@@ -3,10 +3,8 @@ Histogram/KDE plotting for PQ energy parameters.
 """
 import numpy as np
 
-from ..energy_access import has_parameter, parameter_values
 from .._logging import get_logger
 from .features import iter_histogram_guides
-from .labels import unique_path_labels
 from .plot import Plot
 from .theme import series_color
 
@@ -75,22 +73,21 @@ class PlotHistogram(Plot):
         None
         """
 
-        labels = unique_path_labels(self.reader.filenames)
-        for i, energy in enumerate(self.reader.energies):
-            if not has_parameter(energy, info_parameter):
-                continue
-
-            cache_key = (id(energy), info_parameter)
+        for group in self.series_groups(info_parameter):
+            cache_key = (tuple(id(energy) for energy in group.energies),
+                         info_parameter)
             cached = self._kde_cache.get(cache_key)
-            if cached is None or cached[0] is not energy:
-                data = parameter_values(energy, info_parameter)
+            if cached is None or any(
+                    old is not new
+                    for old, new in zip(cached[0], group.energies)):
+                data = group.series.values
                 curve = (None if np.unique(data).size <= 1
                          else _calculate_kde_curve(data))
-                self._kde_cache[cache_key] = (energy, curve)
+                self._kde_cache[cache_key] = (group.energies, curve)
 
             curve = self._kde_cache[cache_key][1]
             if curve is None:
-                if np.size(parameter_values(energy, info_parameter)):
+                if np.size(group.series.values):
                     logger.warning("Data zero. No histogram available.")
                 continue
 
@@ -98,9 +95,9 @@ class PlotHistogram(Plot):
             line = self.ax.plot(
                 x,
                 y,
-                label=f"{labels[i]} KDE",
+                label=f"{group.label} KDE",
                 color=series_color(
-                    i,
+                    group.color_index,
                     getattr(self.app, "appearance_mode", None),
                 ),
                 linewidth=1.8,
@@ -126,7 +123,7 @@ class PlotHistogram(Plot):
         current = {id(energy): energy for energy in self.reader.energies}
         self._kde_cache = {
             key: value for key, value in self._kde_cache.items()
-            if current.get(key[0]) is value[0]
+            if all(current.get(id(energy)) is energy for energy in value[0])
         }
 
     def labels(self, info_parameter: str) -> None:

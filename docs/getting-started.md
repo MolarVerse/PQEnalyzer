@@ -60,6 +60,13 @@ You can also press Tab to reach the checkbox and Space to switch it on or off.
 With more than eight entries, it starts unchecked. Each window keeps its own
 choice when the data refreshes.
 
+To see many restart files as one run, check **Join files** in the same
+toolbar. For example, `pqenalyzer run-*.en` then draws one line, `60 files
+joined`, in time order instead of 60 lines. Clear it to see each file again.
+It starts checked when more than eight files follow each other in time;
+overlapping files such as replicas start unjoined. Statistics always pool
+the files either way.
+
 To compare two running jobs, run `pqenalyzer first.en second.en` on your desktop
 and leave **Auto-Refresh** checked. Either file can grow. **Last data update** shows
 when Desktop last loaded a change, not when the simulation last ran. If a row

@@ -13,13 +13,13 @@ import numpy as np
 from .._logging import get_logger
 from ..energy_access import (
     axis_label,
-    has_parameter,
     parameter_unit_for_energies,
-    series,
 )
 from ..preferences import plot_scale_action
 from .labels import parameter_label, unique_path_labels
+from .join import JoinControl
 from .legend import LegendControl
+from .series_groups import default_joined, series_groups
 from .theme import (
     apply_figure_theme,
     apply_matplotlib_theme,
@@ -78,6 +78,10 @@ class PlotDashboard:
         )
         self.figure = plt.figure(figsize=figure_size)
         self.legend_control = LegendControl(self.figure)
+        self.join_control = (
+            JoinControl(self.figure, default_joined(self.reader.energies),
+                        self.redraw)
+            if len(self.reader.filenames) > 1 else None)
         self._canvas_size = tuple(
             dimension * self.figure.dpi
             for dimension in self.figure.get_size_inches()
@@ -195,6 +199,8 @@ class PlotDashboard:
 
         for legend in list(self.figure.legends):
             legend.remove()
+        if self.join_control is not None and self.join_control.joined:
+            labels = None
         self.__show_legend(labels)
         self.__set_title()
         self.__fit_layout()
@@ -205,17 +211,15 @@ class PlotDashboard:
         Plot one raw parameter panel.
         """
 
-        for index, energy in enumerate(self.reader.energies):
-            if not has_parameter(energy, parameter):
-                continue
-
-            energy_series = series(energy, parameter)
+        joined = self.join_control is not None and self.join_control.joined
+        for group in series_groups(self.reader.filenames,
+                                   self.reader.energies, parameter, joined):
             line = ax.plot(
-                energy_series.time,
-                energy_series.values,
-                label=labels[index],
+                group.series.time,
+                group.series.values,
+                label=group.label,
                 color=series_color(
-                    index,
+                    group.color_index,
                     getattr(self.app, "appearance_mode", None),
                 ),
                 linewidth=1.45,
@@ -223,9 +227,9 @@ class PlotDashboard:
             )[0]
             self.__add_latest_value(
                 parameter,
-                labels[index],
+                group.label,
                 line,
-                energy_series.values,
+                group.series.values,
             )
 
     def __label_axis(self, ax, parameter, index):
@@ -359,9 +363,9 @@ class PlotDashboard:
             for handle, label in zip(handles, labels):
                 handles_by_label.setdefault(label, handle)
 
-        labels = [
+        labels = (list(handles_by_label) if file_labels is None else [
             label for label in file_labels if label in handles_by_label
-        ]
+        ])
         if labels:
             legend = self.figure.legend(
                 [handles_by_label[label] for label in labels],
