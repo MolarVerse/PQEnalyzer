@@ -1378,3 +1378,6 @@ def test_hidden_files_leave_lines_and_statistics():
         "series-1.en (3 unit)", "Mean (3 unit)"]
     assert file_summary(60, set()) == "Files: 60 shown"
     assert file_summary(60, set(range(55))) == "Files: 5 of 60 shown"
+    from PQEnalyzer.apps.file_list import natural_key
+    assert sorted(["run-10.en", "run-2.en", "run-1.en"], key=natural_key) == [
+        "run-1.en", "run-2.en", "run-10.en"]

@@ -1,10 +1,17 @@
 """Desktop window that shows or hides individual input files."""
 
+import re
 import tkinter
 
 import customtkinter as ctk
 
 from ..plots.labels import unique_path_labels
+
+
+def natural_key(text):
+    """Sort run-2 before run-10."""
+    return [int(part) if part.isdigit() else part.lower()
+            for part in re.split(r"(\d+)", text)]
 
 
 def file_summary(total, hidden):
@@ -37,17 +44,19 @@ class FileListWindow:
         self.list_frame = ctk.CTkScrollableFrame(self.window)
         self.list_frame.grid(row=1, column=0, columnspan=2, padx=10,
                              pady=(0, 10), sticky="nsew")
-        self.variables = []
-        self.checkboxes = []
-        for index, label in enumerate(labels):
+        self.variables = [None] * len(labels)
+        self.checkboxes = [None] * len(labels)
+        order = sorted(range(len(labels)), key=lambda i: natural_key(labels[i]))
+        for row, index in enumerate(order):
+            label = labels[index]
             variable = tkinter.BooleanVar(
                 master=self.window, value=index not in app.hidden_files)
             checkbox = ctk.CTkCheckBox(
                 self.list_frame, text=label, variable=variable,
                 command=lambda index=index: self.changed(index))
-            checkbox.grid(row=index, column=0, padx=5, pady=3, sticky="w")
-            self.variables.append(variable)
-            self.checkboxes.append(checkbox)
+            checkbox.grid(row=row, column=0, padx=5, pady=3, sticky="w")
+            self.variables[index] = variable
+            self.checkboxes[index] = checkbox
         style_widgets([self.show_all, self.hide_all, *self.checkboxes])
 
     def changed(self, index):
