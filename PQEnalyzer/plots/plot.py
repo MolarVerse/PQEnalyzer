@@ -264,7 +264,10 @@ class Plot(metaclass=ABCMeta):
         self.app.select_plot(self)
 
     def __close_plot(self, _event):
-        if getattr(self.app, "selected_plot", None) is self:
+        forget_plot = getattr(self.app, "forget_plot", None)
+        if forget_plot is not None:
+            forget_plot(self)
+        elif getattr(self.app, "selected_plot", None) is self:
             self.app.select_plot(None)
 
     def __key_press_event(self, event):

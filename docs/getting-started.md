@@ -46,6 +46,9 @@ If an overlay cannot be drawn, the plot says why in its lower-left corner, for
 example **Not drawn: Difference plotting requires shared simulation-time
 values.**
 
+Closing a plot window frees its data, so long sessions with many files stay
+light.
+
 To add a mean line to just one window, click inside that plot. Check that
 **Editing:** above Statistics names the quantity and plot type you want, then
 check **Mean**. Other open plots stay unchanged. When the label says
