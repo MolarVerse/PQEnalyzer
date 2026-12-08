@@ -171,8 +171,11 @@ class PlotHistogram(Plot):
         None
         """
 
+        if not self.visible_energies():
+            return None
+
         for guide in iter_histogram_guides(
-            self.reader.energies,
+            self.visible_energies(),
             info_parameter,
             self.options,
         ):

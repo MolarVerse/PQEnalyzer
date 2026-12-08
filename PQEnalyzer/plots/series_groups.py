@@ -34,11 +34,12 @@ def default_joined(energies):
         energies)
 
 
-def series_groups(filenames, energies, info_parameter, joined=False):
-    """Return the series to draw for one parameter."""
+def series_groups(filenames, energies, info_parameter, joined=False,
+                  hidden=frozenset()):
+    """Return the series to draw for one parameter, skipping hidden files."""
     labels = unique_path_labels(filenames)
     matching = [(index, energy) for index, energy in enumerate(energies)
-                if has_parameter(energy, info_parameter)]
+                if index not in hidden and has_parameter(energy, info_parameter)]
     if joined and len(matching) > 1:
         members = tuple(energy for _, energy in matching)
         return [SeriesGroup(joined_label(len(members)), 0,

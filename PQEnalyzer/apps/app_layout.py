@@ -17,6 +17,7 @@ from PIL import Image, ImageTk
 from ..flat_mono import FLAT_MONO_CTK
 from ..preferences import PLOT_SCALE_LABELS, plot_scale_label
 from ..plots.features import STATISTIC_FEATURES, TIME_SERIES_FEATURES
+from .file_list import file_summary
 
 
 ICON_PATH = Path(__file__).resolve().parents[1] / "icons" / "icon.png"
@@ -41,6 +42,11 @@ def _flat_mono_font(size=13, weight="normal"):
     )
     return ctk.CTkFont(
         family=family, size=size, weight=weight)
+
+
+def style_flat_mono_widgets(widgets):
+    """Apply the shared flat mono style to widgets in other windows."""
+    _style_flat_mono_widgets(widgets)
 
 
 def _style_flat_mono_widgets(widgets, primary_buttons=(), section_titles=()):
@@ -361,6 +367,22 @@ class PlotControlsView:
                                    pady=(10, 10),
                                    sticky="nsew")
 
+        self.files_button = None
+        if len(getattr(getattr(app, "reader", None), "filenames", [])) > 1:
+            self.files_button = ctk.CTkButton(
+                master=self.frame,
+                border_width=2,
+                text=file_summary(len(app.reader.filenames), set()),
+                command=app.open_file_list,
+            )
+            self.files_button.grid(row=5,
+                                   column=0,
+                                   columnspan=2,
+                                   padx=(10, 10),
+                                   pady=(10, 10),
+                                   sticky="nsew")
+        app.files_button = self.files_button
+
         app.plot_frame = self.frame
         app.auto_refresh = self.auto_refresh
         app.check_auto_refresh = self.auto_refresh_checkbox
@@ -379,6 +401,7 @@ class PlotControlsView:
             self.plot_button,
             self.histogram_button,
             self.dashboard_button,
+            self.files_button,
         ], primary_buttons=(self.plot_button,))
 
 

@@ -38,6 +38,7 @@ Choose Parameter, select any overlays, then open a plot window.
 | **Plot** / **Histogram** | Open a separate time-series or distribution window |
 | **Statistics** / **Time-series overlays** | Choose guides before plotting, or click an existing plot to edit it |
 | **Live Monitor** | Open the grid; double-click a panel to focus it; `f` fits the grid |
+| **Files: 60 shown** | Open the file list to hide or show single files (only with two or more files) |
 | **Auto-Refresh** | Update every open plot when any loaded file changes |
 | **Plot text size** | Make plot labels larger or smaller without resizing the window |
 | **Window length (samples)** | Turn on **Running Average**, then enter how many consecutive samples to average. For example, enter `10` to average ten recorded values at a time. A window longer than the data uses all samples; the legend shows the length used. |
@@ -72,6 +73,13 @@ lines fade, and a small box shows the file name and the value at that point,
 for example `run-17.en` and `293.2 at 4250`. The highlight stays when the
 data refreshes. Click an empty part of the plot to clear it. This works in
 Plot, Histogram, and Live Monitor.
+
+To look at only a few of many files, click **Files: 60 shown** and clear the
+files you do not need. Every open plot updates at once, and the button then
+reads, for example, **Files: 5 of 60 shown**. Hidden files are left out of
+the lines, curves, and statistics until you show them again. **Show all**
+and **Hide all** change the whole list. With exactly two files shown,
+**Difference (1 − 2)** works even if you loaded more.
 
 To compare two running jobs, run `pqenalyzer first.en second.en` on your desktop
 and leave **Auto-Refresh** checked. Either file can grow. **Last data update** shows

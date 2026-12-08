@@ -1358,3 +1358,20 @@ def test_line_picker_highlights_one_file_and_names_it():
     plot.line_picker._LinePicker__press(Event(button=1, dblclick=False))
     assert plot.line_picker.annotation is None
     assert first.get_alpha() == 0.92
+
+
+def test_hidden_files_leave_lines_and_statistics():
+    from PQEnalyzer.apps.file_list import file_summary
+
+    app = FakeApp([FakeEnergy([1, 1, 1]), FakeEnergy([3, 3, 3])], mean=True)
+    app.hidden_files = {0}
+    app.plot_main_data.set(False)
+    plot = PlotTime(app)
+    plot.info_parameter = "PARAMETER"
+
+    plot.plot_data()
+
+    assert plot.ax.get_legend_handles_labels()[1] == [
+        "series-1.en (3 unit)", "Mean (3 unit)"]
+    assert file_summary(60, set()) == "Files: 60 shown"
+    assert file_summary(60, set(range(55))) == "Files: 5 of 60 shown"

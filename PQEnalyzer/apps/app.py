@@ -23,6 +23,7 @@ from ..plots import PlotDashboard, PlotTime, PlotHistogram
 from ..plots.features import PLOT_FEATURES
 from ..plots.options import PlotOptions
 from ..plots.theme import apply_matplotlib_theme
+from .file_list import FileListWindow, file_summary
 from .file_watcher import FileChangeWatcher
 from .app_layout import (
     configure_default_theme,
@@ -31,6 +32,7 @@ from .app_layout import (
     PlotControlsView,
     SidebarView,
     StatisticsControlsView,
+    style_flat_mono_widgets,
 )
 
 
@@ -75,6 +77,8 @@ class App(ctk.CTk):
         )
 
         self.list_of_plots = []
+        self.hidden_files = set()
+        self.file_list_window = None
         self.selected_plot = None
         self.__syncing_plot_controls = False
         self.__restoring_preferences = False
@@ -386,6 +390,31 @@ class App(ctk.CTk):
         self.list_of_plots.append(plot)
 
         plot.simple(info_parameter)
+
+    def set_hidden_files(self, hidden):
+        """
+        Hide the given file indices in every plot and redraw.
+        """
+
+        self.hidden_files = set(hidden)
+        button = self.__dict__.get("files_button")
+        if button is not None:
+            button.configure(text=file_summary(
+                len(self.reader.filenames), self.hidden_files))
+        self.__redraw_plots()
+
+    def open_file_list(self):
+        """
+        Open the file list, or raise it if it is already open.
+        """
+
+        window = self.file_list_window
+        if window is not None and window.exists():
+            window.window.lift()
+            window.window.focus_force()
+            return window
+        self.file_list_window = FileListWindow(self, style_flat_mono_widgets)
+        return self.file_list_window
 
     def forget_plot(self, plot):
         """

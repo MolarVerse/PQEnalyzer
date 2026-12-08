@@ -217,7 +217,9 @@ class PlotDashboard:
 
         joined = self.join_control is not None and self.join_control.joined
         for group in series_groups(self.reader.filenames,
-                                   self.reader.energies, parameter, joined):
+                                   self.reader.energies, parameter, joined,
+                                   getattr(self.app, "hidden_files",
+                                           frozenset())):
             line = ax.plot(
                 group.series.time,
                 group.series.values,
