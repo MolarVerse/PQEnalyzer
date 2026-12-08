@@ -10,6 +10,7 @@ from PQEnalyzer.energy_access import (
     concatenate_parameter,
     concatenate_series,
     concatenate_time,
+    time_ordered_segments,
     difference_series,
     energies_with_parameter,
     has_parameter,
@@ -92,6 +93,23 @@ def test_concatenate_helpers_join_series_from_multiple_energy_files(
     np.testing.assert_array_equal(energy_series.values, np.arange(1, 11))
     assert energy_series.label == "SIMULATION-TIME"
     assert energy_series.unit == "ps"
+
+
+def test_out_of_order_segments_join_in_time_order(timed_md_files):
+    first, second = [read_energy(filename) for filename in timed_md_files]
+
+    assert time_ordered_segments([second, first]) == [first, second]
+    energy_series = concatenate_series([second, first], "SIMULATION-TIME")
+    np.testing.assert_array_equal(energy_series.time, np.arange(1, 11))
+
+
+def test_overlapping_files_keep_command_line_order(timed_md_files):
+    first = read_energy(timed_md_files[0])
+    replica = read_energy(timed_md_files[0])
+    second = read_energy(timed_md_files[1])
+
+    assert time_ordered_segments([second, first, replica]) == [
+        second, first, replica]
 
 
 def test_energy_access_omits_files_missing_selected_parameter():

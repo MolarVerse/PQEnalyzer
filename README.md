@@ -29,7 +29,7 @@ python -m pip install PQEnalyzer
 | Inspect or analyze | Hover the chart; open **Analysis** |
 | See the distribution | **Histogram** or `2` |
 
-In the browser, multiple files form **one dataset in command-line order**, across every chart and analysis.
+In the browser, multiple files form **one dataset** (separate time segments in time order, otherwise command-line order), across every chart and analysis.
 Read the original files directly; no conversion is needed.
 
 [Visual guide](https://molarverse.github.io/PQEnalyzer/getting-started.html) ·
