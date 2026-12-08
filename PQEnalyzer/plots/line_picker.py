@@ -1,0 +1,114 @@
+"""Click a plotted line to see which file it shows."""
+
+import numpy as np
+
+from .theme import palette_for_appearance_mode
+
+PICK_RADIUS = 5
+DIMMED_ALPHA = 0.18
+
+
+class LinePicker:
+    """Highlight the clicked line and name it; a click elsewhere clears it."""
+
+    def __init__(self, figure, appearance_mode=None):
+        self.figure = figure
+        self.palette = palette_for_appearance_mode(appearance_mode)
+        self.selected = None
+        self.point = None
+        self.annotation = None
+        self._picked_event = None
+        figure.canvas.mpl_connect("pick_event", self.__pick)
+        figure.canvas.mpl_connect("button_press_event", self.__press)
+
+    def arm(self):
+        """Make the current lines clickable and restore the highlight."""
+        for ax in self.figure.axes:
+            for line in ax.lines:
+                if _name(line):
+                    line.set_picker(True)
+                    line.set_pickradius(PICK_RADIUS)
+        self.__show()
+
+    def clear(self):
+        self.selected = None
+        self.point = None
+        self.__show()
+        self.figure.canvas.draw_idle()
+
+    def __pick(self, event):
+        mouse = getattr(event, "mouseevent", None)
+        if mouse is None or mouse is self._picked_event:
+            return
+        line = event.artist
+        if not _name(line):
+            return
+        self._picked_event = mouse
+        self.selected = _name(line)
+        index = int(np.asarray(event.ind)[0]) if len(event.ind) else -1
+        self.point = (line.axes, index)
+        self.__show()
+        self.figure.canvas.draw_idle()
+
+    def __press(self, event):
+        if event is self._picked_event or getattr(event, "dblclick", False):
+            return
+        if getattr(event, "button", 1) == 1 and self.selected is not None:
+            self.clear()
+
+    def __show(self):
+        if self.annotation is not None:
+            if self.annotation.axes is not None:
+                self.annotation.remove()
+            self.annotation = None
+        target = None
+        for ax in self.figure.axes:
+            for line in ax.lines:
+                name = _name(line)
+                if not name:
+                    continue
+                if not hasattr(line, "_picker_style"):
+                    line._picker_style = (line.get_alpha(), line.get_linewidth())
+                alpha, width = line._picker_style
+                if self.selected is None:
+                    line.set_alpha(alpha)
+                    line.set_linewidth(width)
+                elif name == self.selected:
+                    line.set_alpha(1.0)
+                    line.set_linewidth(width * 1.8)
+                    line.set_zorder(max(line.get_zorder(), 5))
+                    if self.point and ax is self.point[0]:
+                        target = line
+                else:
+                    line.set_alpha(DIMMED_ALPHA)
+                    line.set_linewidth(width)
+        if target is None:
+            return
+        x, y = (np.asarray(data, dtype=float) for data in target.get_data())
+        if x.size == 0:
+            return
+        index = min(self.point[1], x.size - 1)
+        self.annotation = target.axes.annotate(
+            f"{self.selected}\n{_number(y[index])} at {_number(x[index])}",
+            xy=(x[index], y[index]),
+            xytext=(10, 10), textcoords="offset points",
+            fontsize="small",
+            color=self.palette["text.color"],
+            bbox={"boxstyle": "square,pad=0.35",
+                  "facecolor": self.palette["annotation.facecolor"],
+                  "edgecolor": self.palette["annotation.edgecolor"]},
+            zorder=10,
+        )
+        self.annotation.set_in_layout(False)
+
+
+def _name(line):
+    gid = line.get_gid()
+    if gid:
+        return gid
+    label = line.get_label()
+    return "" if label.startswith("_") else label
+
+
+def _number(value):
+    return f"{value:.6g}" if np.isfinite(value) else "n/a"

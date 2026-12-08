@@ -1335,3 +1335,26 @@ def test_dashboard_join_files_draws_one_line_per_panel():
     assert len(plot.axes[0].lines) == 1
     assert [text.get_text() for text in plot.figure.legends[0].get_texts()] == [
         "2 files joined"]
+
+
+def test_line_picker_highlights_one_file_and_names_it():
+    from types import SimpleNamespace as Event
+
+    app = FakeApp([FakeEnergy([1, 2, 3]), FakeEnergy([3, 2, 1])])
+    app.plot_main_data.set(False)
+    plot = PlotTime(app)
+    plot.info_parameter = "PARAMETER"
+    plot.plot_data()
+    first, second = plot.ax.lines
+    mouse = Event(button=1, dblclick=False)
+
+    plot.line_picker._LinePicker__pick(
+        Event(mouseevent=mouse, artist=second, ind=[1]))
+    plot.line_picker._LinePicker__press(mouse)
+
+    assert plot.line_picker.annotation.get_text() == "series-1.en\n2 at 2"
+    assert first.get_alpha() < 0.5
+
+    plot.line_picker._LinePicker__press(Event(button=1, dblclick=False))
+    assert plot.line_picker.annotation is None
+    assert first.get_alpha() == 0.92

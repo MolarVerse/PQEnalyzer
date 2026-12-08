@@ -103,6 +103,7 @@ class PlotHistogram(Plot):
                 linewidth=1.8,
                 alpha=0.95,
                 zorder=3,
+                gid=group.label,
             )[0]
             self.ax.fill_between(
                 x,

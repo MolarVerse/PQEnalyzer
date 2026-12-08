@@ -3,6 +3,7 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Click a line in a Desktop plot to highlight it and see its file name and value.
 - Desktop plots and Live Monitor have a **Join files** checkbox that draws many restart files as one line.
 - Empty energy files from a job that has just started now open as "waiting for data" instead of stopping PQEnalyzer.
 - Desktop plots now say why an overlay is missing, and a running-average window longer than the data uses all samples instead of drawing nothing.

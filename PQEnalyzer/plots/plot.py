@@ -13,6 +13,7 @@ from .features import PLOT_FEATURES
 from .labels import parameter_label
 from .join import JoinControl
 from .legend import LegendControl
+from .line_picker import LinePicker
 from .options import PlotOptions
 from .series_groups import default_joined, series_groups
 from .theme import (
@@ -89,6 +90,8 @@ class Plot(metaclass=ABCMeta):
             JoinControl(self.figure, default_joined(self.reader.energies),
                         self.redraw)
             if len(self.reader.filenames) > 1 else None)
+        self.line_picker = LinePicker(
+            self.figure, getattr(self.app, "appearance_mode", None))
         self.ax = self.figure.add_subplot(111)
         self.apply_theme()
         self.figure.canvas.mpl_connect("button_press_event",
@@ -353,6 +356,7 @@ class Plot(metaclass=ABCMeta):
         self.statistics(self.info_parameter)
 
         self.labels(self.info_parameter)
+        self.line_picker.arm()
         if not any(len(simulation_time(energy)) for energy in self.reader.energies):
             self.show_note("Waiting for data")
         self.legend_control.attach(self.ax.get_legend())
