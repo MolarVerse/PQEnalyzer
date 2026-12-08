@@ -29,6 +29,9 @@ for final completion status.
   containing that parameter, in that order.
 - Shared parameter labels must have identical units. A mismatch is rejected;
   units are not converted.
+- If one file cannot be read, PQEnalyzer stops and names it, for example
+  `Could not read run-7.en (see the message above).` Fix or remove that file
+  and start again.
 - Finite, strictly increasing time across the complete sequence is used as
   the chart axis. A restart, overlap, or invalid time switches the axis to
   samples `1, 2, …, N`; observations retain their order.

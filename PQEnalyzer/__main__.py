@@ -153,6 +153,7 @@ def main():
     terminal.configure_logging(args.log_level)
 
     from .readers import create_reader
+    from .readers.input_errors import describe_read_error
 
     try:
         reader = create_reader(
@@ -160,8 +161,9 @@ def main():
             input_format=_input_format(args, parser),
         )
     except Exception as e:
-        if not e.__class__.__module__.startswith("PQAnalysis"):
-            event_logger.error("%s", e)
+        if (not e.__class__.__module__.startswith("PQAnalysis")
+                or hasattr(e, "input_filename")):
+            event_logger.error("%s", describe_read_error(e))
         sys.exit(1)
 
     if args.mode == "web":

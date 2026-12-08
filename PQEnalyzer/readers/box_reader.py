@@ -13,6 +13,7 @@ import numpy as np
 from PQAnalysis.core.cell import Cell
 
 from .changed_files import refreshed_energies
+from .input_errors import read_input
 
 try:  # pragma: no cover
     from PQAnalysis.io import BoxReader as PQANALYSIS_BOX_READER
@@ -107,7 +108,8 @@ class BoxReader:
 
         self.__validate_filenames()
         self.energies = [
-            self.__read_box_file(filename) for filename in self.filenames
+            read_input(self.__read_box_file, filename)
+            for filename in self.filenames
         ]
 
     def read_changed(self, paths):
