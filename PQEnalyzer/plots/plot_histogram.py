@@ -84,13 +84,14 @@ class PlotHistogram(Plot):
             cached = self._kde_cache.get(cache_key)
             if cached is None or cached[0] is not energy:
                 data = parameter_values(energy, info_parameter)
-                curve = (None if np.unique(data).size == 1
+                curve = (None if np.unique(data).size <= 1
                          else _calculate_kde_curve(data))
                 self._kde_cache[cache_key] = (energy, curve)
 
             curve = self._kde_cache[cache_key][1]
             if curve is None:
-                logger.warning("Data zero. No histogram available.")
+                if np.size(parameter_values(energy, info_parameter)):
+                    logger.warning("Data zero. No histogram available.")
                 continue
 
             x, y = curve

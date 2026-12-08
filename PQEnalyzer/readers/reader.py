@@ -6,7 +6,8 @@ adds the application-specific guarantees needed before a GUI or terminal plot
 can compare multiple files.
 """
 
-from PQAnalysis.io import EnergyFileReader
+import numpy as np
+from PQAnalysis.io import EnergyFileReader, InfoFileReader
 from PQAnalysis.physical_data import Energy
 from PQAnalysis.traj import MDEngineFormat
 
@@ -121,6 +122,9 @@ class Reader:
         A PQ header describes the data directly; sidecars label legacy files.
         """
 
+        if not _has_data_rows(filename):
+            return self.__empty_energy(filename)
+
         if self.md_format != MDEngineFormat.PQ or not has_pq_header(filename):
             return EnergyFileReader(filename, engine_format=self.md_format).read()
 
@@ -139,6 +143,23 @@ class Reader:
         if energy.info_given:
             return energy
         return Energy(energy.data, info, units)
+
+    def __empty_energy(self, filename):
+        """
+        Return a zero-row energy for a file that has no data yet.
+        """
+
+        if self.md_format == MDEngineFormat.PQ and has_pq_header(filename):
+            info, units = read_pq_header(filename)
+        else:
+            info_filename = EnergyFileReader(
+                filename, engine_format=self.md_format).info_filename
+            info, units = InfoFileReader(
+                info_filename, engine_format=self.md_format).read()
+        if not info:
+            return EnergyFileReader(
+                filename, engine_format=self.md_format).read()
+        return Energy(np.zeros((len(info), 0)), info, units)
 
     def __validate_filenames(self):
         """
@@ -174,3 +195,16 @@ class Reader:
                     raise ValueError(
                         "The energy files do not have the same units for "
                         f"{parameter}: {reference_filename} and {filename}.")
+
+
+def _has_data_rows(filename):
+    """
+    Return whether an energy file has at least one non-comment row.
+    """
+
+    try:
+        with open(filename, encoding="utf-8") as handle:
+            return any(line.strip() and not line.lstrip().startswith("#")
+                       for line in handle)
+    except OSError:
+        return True

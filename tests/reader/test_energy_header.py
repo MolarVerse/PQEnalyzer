@@ -113,11 +113,14 @@ def test_reader_rejects_header_column_count_mismatch(tmp_path):
         Reader([energy_file], MDEngineFormat.PQ)
 
 
-def test_reader_rejects_header_without_data(tmp_path):
+def test_reader_opens_header_without_data_as_empty(tmp_path):
     energy_file = write_energy(tmp_path, PQ_HEADER)
 
-    with pytest.raises(EnergyHeaderError, match="has 0"):
-        Reader([energy_file], MDEngineFormat.PQ)
+    energy = Reader([energy_file], MDEngineFormat.PQ).energies[0]
+
+    assert list(energy.info) == ["SIMULATION-TIME", "TEMPERATURE", "E(TOT)"]
+    assert parameter_unit(energy, "TEMPERATURE") == "K"
+    assert parameter_values(energy, "TEMPERATURE").size == 0
 
 
 def test_create_reader_detects_header_only_pq_file(tmp_path):

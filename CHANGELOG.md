@@ -3,6 +3,7 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Empty energy files from a job that has just started now open as "waiting for data" instead of stopping PQEnalyzer.
 - Desktop plots now say why an overlay is missing, and a running-average window longer than the data uses all samples instead of drawing nothing.
 - Closing a Desktop plot window now frees its memory. Before, each closed window with 60 files kept about 15 MB.
 - When a file cannot be opened at startup, PQEnalyzer now names that file.

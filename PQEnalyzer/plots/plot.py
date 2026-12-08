@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 
 from .._logging import get_logger
-from ..energy_access import parameter_unit_for_energies
+from ..energy_access import parameter_unit_for_energies, simulation_time
 from ..preferences import plot_scale_action
 from .features import PLOT_FEATURES
 from .labels import parameter_label
@@ -347,6 +347,8 @@ class Plot(metaclass=ABCMeta):
         self.statistics(self.info_parameter)
 
         self.labels(self.info_parameter)
+        if not any(len(simulation_time(energy)) for energy in self.reader.energies):
+            self.show_note("Waiting for data")
         self.legend_control.attach(self.ax.get_legend())
         self.apply_theme()
         self.__fit_layout()
