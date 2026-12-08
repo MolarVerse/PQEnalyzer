@@ -6,6 +6,10 @@ adds the application-specific guarantees needed before a GUI or terminal plot
 can compare multiple files.
 """
 
+from pathlib import Path
+import shutil
+import tempfile
+
 import numpy as np
 from PQAnalysis.io import EnergyFileReader, InfoFileReader
 from PQAnalysis.physical_data import Energy
@@ -146,20 +150,32 @@ class Reader:
 
     def __empty_energy(self, filename):
         """
-        Return a zero-row energy for a file that has no data yet.
+        Return a zero-row energy with the columns PQAnalysis would read.
         """
 
         if self.md_format == MDEngineFormat.PQ and has_pq_header(filename):
-            info, units = read_pq_header(filename)
+            info_filename = None
+            columns = len(read_pq_header(filename)[0])
         else:
             info_filename = EnergyFileReader(
                 filename, engine_format=self.md_format).info_filename
-            info, units = InfoFileReader(
-                info_filename, engine_format=self.md_format).read()
-        if not info:
+            columns = len(InfoFileReader(
+                info_filename, engine_format=self.md_format).read()[0])
+        if not columns:
             return EnergyFileReader(
                 filename, engine_format=self.md_format).read()
-        return Energy(np.zeros((len(info), 0)), info, units)
+
+        with open(filename, encoding="utf-8") as handle:
+            comments = [line for line in handle if line.lstrip().startswith("#")]
+        with tempfile.TemporaryDirectory() as directory:
+            sample = Path(directory) / Path(filename).name
+            sample.write_text("".join(comments) + " ".join(["0"] * columns) + "\n",
+                              encoding="utf-8")
+            if info_filename is not None:
+                shutil.copy(info_filename, sample.with_suffix(".info"))
+            energy = self.__read_energy_file(str(sample))
+        return Energy(np.zeros((energy.data.shape[0], 0)), energy.info,
+                      energy.units)
 
     def __validate_filenames(self):
         """

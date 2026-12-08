@@ -202,3 +202,4 @@ def test_empty_energy_file_waits_for_rows(tmp_path):
 
     assert reader.energies[1].temperature.size == 0
     assert list(reader.energies[1].info) == list(reader.energies[0].info)
+    assert reader.energies[1].units == reader.energies[0].units
