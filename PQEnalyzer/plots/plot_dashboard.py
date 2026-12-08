@@ -19,6 +19,7 @@ from ..preferences import plot_scale_action
 from .labels import parameter_label, unique_path_labels
 from .join import JoinControl
 from .legend import LegendControl
+from .line_picker import LinePicker
 from .series_groups import default_joined, series_groups
 from .theme import (
     apply_figure_theme,
@@ -82,6 +83,8 @@ class PlotDashboard:
             JoinControl(self.figure, default_joined(self.reader.energies),
                         self.redraw)
             if len(self.reader.filenames) > 1 else None)
+        self.line_picker = LinePicker(
+            self.figure, getattr(self.app, "appearance_mode", None))
         self._canvas_size = tuple(
             dimension * self.figure.dpi
             for dimension in self.figure.get_size_inches()
@@ -202,6 +205,7 @@ class PlotDashboard:
         if self.join_control is not None and self.join_control.joined:
             labels = None
         self.__show_legend(labels)
+        self.line_picker.arm()
         self.__set_title()
         self.__fit_layout()
         self.figure.canvas.draw_idle()
@@ -224,6 +228,7 @@ class PlotDashboard:
                 ),
                 linewidth=1.45,
                 alpha=0.92,
+                gid=group.label,
             )[0]
             self.__add_latest_value(
                 parameter,

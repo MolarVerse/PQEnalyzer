@@ -67,6 +67,12 @@ It starts checked when more than eight files follow each other in time;
 overlapping files such as replicas start unjoined. Statistics always pool
 the files either way.
 
+To find out which file a line shows, click the line. It turns bold, the other
+lines fade, and a small box shows the file name and the value at that point,
+for example `run-17.en` and `293.2 at 4250`. The highlight stays when the
+data refreshes. Click an empty part of the plot to clear it. This works in
+Plot, Histogram, and Live Monitor.
+
 To compare two running jobs, run `pqenalyzer first.en second.en` on your desktop
 and leave **Auto-Refresh** checked. Either file can grow. **Last data update** shows
 when Desktop last loaded a change, not when the simulation last ran. If a row

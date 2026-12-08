@@ -1335,3 +1335,36 @@ def test_dashboard_join_files_draws_one_line_per_panel():
     assert len(plot.axes[0].lines) == 1
     assert [text.get_text() for text in plot.figure.legends[0].get_texts()] == [
         "2 files joined"]
+
+
+def test_line_picker_highlights_nearest_file_and_names_it():
+    from matplotlib.backend_bases import MouseEvent
+
+    app = FakeApp([FakeEnergy([1, 2, 3]), FakeEnergy([1.1, 2.2, 3.3])])
+    app.plot_main_data.set(False)
+    plot = PlotTime(app)
+    plot.info_parameter = "PARAMETER"
+    plot.plot_data()
+    plot.figure.canvas.draw()
+    first, second = plot.ax.lines
+
+    def click(x, y):
+        px, py = plot.ax.transData.transform((x, y))
+        event = MouseEvent("button_press_event", plot.figure.canvas, px, py,
+                           button=1)
+        plot.figure.canvas.callbacks.process("button_press_event", event)
+
+    click(2, 2.19)
+    assert plot.line_picker.annotation.get_text() == "series-1.en\n2.2 at 2"
+    assert first.get_alpha() < 0.5
+
+    plot.line_picker.selected = "gone.en"
+    plot.redraw()
+    first = plot.ax.lines[0]
+    assert plot.line_picker.annotation is None
+    assert first.get_alpha() == 0.92
+
+    click(2, 2.19)
+    click(1, 3.3)
+    assert plot.line_picker.annotation is None
+    assert first.get_alpha() == 0.92

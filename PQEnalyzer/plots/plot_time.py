@@ -75,6 +75,7 @@ class PlotTime(Plot):
                 linewidth=1.6,
                 alpha=0.92,
                 zorder=2,
+                gid=group.label,
             )
 
     def labels(self, info_parameter: str) -> None:
