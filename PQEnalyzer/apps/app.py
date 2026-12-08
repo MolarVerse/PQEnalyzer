@@ -387,6 +387,16 @@ class App(ctk.CTk):
 
         plot.simple(info_parameter)
 
+    def forget_plot(self, plot):
+        """
+        Drop a closed plot so its data can be freed.
+        """
+
+        if plot in self.list_of_plots:
+            self.list_of_plots.remove(plot)
+        if plot is self.__dict__.get("selected_plot"):
+            self.select_plot(None)
+
     def select_plot(self, plot):
         """
         Select a focused plot and mirror its options into the GUI controls.

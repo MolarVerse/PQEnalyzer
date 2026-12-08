@@ -42,6 +42,9 @@ Choose Parameter, select any overlays, then open a plot window.
 | **Plot text size** | Make plot labels larger or smaller without resizing the window |
 | **Window length (samples)** | Turn on **Running Average**, then enter how many consecutive samples to average. For example, enter `10` to average ten recorded values at a time. |
 
+Closing a plot window frees its data, so long sessions with many files stay
+light.
+
 To add a mean line to just one window, click inside that plot. Check that
 **Editing:** above Statistics names the quantity and plot type you want, then
 check **Mean**. Other open plots stay unchanged. When the label says

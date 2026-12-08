@@ -3,6 +3,7 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Closing a Desktop plot window now frees its memory. Before, each closed window with 60 files kept about 15 MB.
 - When a file cannot be opened at startup, PQEnalyzer now names that file.
 - Desktop Histogram windows no longer freeze on every refresh with many files; only changed files are recalculated.
 - Desktop Auto-Refresh keeps updating the other files when one file has a broken line, and names that file.

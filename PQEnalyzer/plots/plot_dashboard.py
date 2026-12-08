@@ -93,6 +93,7 @@ class PlotDashboard:
         )
         self.figure.canvas.mpl_connect("button_press_event",
                                        self.__button_press_event)
+        self.figure.canvas.mpl_connect("close_event", self.__close_plot)
         self.figure.canvas.mpl_connect(
             "key_press_event",
             self.__key_press_event,
@@ -421,6 +422,15 @@ class PlotDashboard:
 
         self.refresh_warning = None
         return True
+
+    def __close_plot(self, _event):
+        """
+        Release the dashboard when its window closes.
+        """
+
+        forget_plot = getattr(self.app, "forget_plot", None)
+        if forget_plot is not None:
+            forget_plot(self)
 
     def __button_press_event(self, event):
         """
