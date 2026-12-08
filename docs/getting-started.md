@@ -56,7 +56,9 @@ choice when the data refreshes.
 To compare two running jobs, run `pqenalyzer first.en second.en` on your desktop
 and leave **Auto-Refresh** checked. Either file can grow. **Last data update** shows
 when Desktop last loaded a change, not when the simulation last ran. If a row
-is incomplete, the plots keep their last good data until the writer finishes it.
+is incomplete, that file keeps its last good data until the writer finishes
+the row. The other files keep updating, and the status names the file, for
+example **Could not read run-7.en · Showing its last good data**.
 
 Desktop raw series and KDEs keep files separate; statistic overlays pool the
 files. **Difference (1 − 2)** subtracts file 2 from file 1 at matching time or

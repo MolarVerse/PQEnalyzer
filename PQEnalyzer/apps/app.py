@@ -244,21 +244,25 @@ class App(ctk.CTk):
         changes = watcher.take_changes()
         try:
             if changes:
-                self.__pending_files.update(changes)
-                try:
-                    self.reader.read_changed(self.__pending_files)
-                except Exception as error:  # pylint: disable=broad-exception-caught
-                    logger.warning("Desktop refresh skipped: %s", error)
-                    self.__set_auto_refresh_status("Could not read update · Showing last good data")
-                    return
-
-                self.__pending_files.clear()
-                self.__redraw_plots(data_changed=True)
-                count = len(self.reader.filenames)
-                unit = "file" if count == 1 else "files"
-                self.__set_auto_refresh_status(
-                    f"{count} {unit} · Last data update {datetime.now():%H:%M:%S}"
-                )
+                pending = self.__pending_files | changes
+                failed = self.reader.read_changed(pending)
+                self.__pending_files = set(failed)
+                for path, error in failed.items():
+                    logger.warning("Desktop refresh skipped %s: %s", path.name, error)
+                if len(failed) < len(pending):
+                    self.__redraw_plots(data_changed=True)
+                if failed:
+                    names = sorted(path.name for path in failed)
+                    shown = ", ".join(names[:2]) + (
+                        f" +{len(names) - 2}" if len(names) > 2 else "")
+                    self.__set_auto_refresh_status(
+                        f"Could not read {shown} · Showing its last good data")
+                else:
+                    count = len(self.reader.filenames)
+                    unit = "file" if count == 1 else "files"
+                    self.__set_auto_refresh_status(
+                        f"{count} {unit} · Last data update {datetime.now():%H:%M:%S}"
+                    )
         finally:
             self.__auto_refresh_after_id = self.after(250, self.__auto_refresh_plots)
 

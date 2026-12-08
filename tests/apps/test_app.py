@@ -925,14 +925,15 @@ def test_changed_files_are_read_once_for_all_plots(tmp_path, monkeypatch):
     change(paths[1], rows[5][:split])
     app._App__auto_refresh_plots()
     assert reads == [paths[0], *paths]
-    assert len(frames) == 2
-    assert [len(e.simulation_time) for e in app.reader.energies] == [6, 5]
-    assert "last good" in app.auto_refresh_status_label.configure_kwargs["text"]
+    assert frames[-2:] == [[7, 5], [7, 5]]
+    assert [len(e.simulation_time) for e in app.reader.energies] == [7, 5]
+    status = app.auto_refresh_status_label.configure_kwargs["text"]
+    assert status == "Could not read last.en · Showing its last good data"
 
     change(paths[1], rows[5][split:])
     app._App__auto_refresh_plots()
-    assert reads == [paths[0], *paths, *paths]
+    assert reads == [paths[0], *paths, paths[1]]
     assert frames[-2:] == [[7, 6], [7, 6]]
     app._App__auto_refresh_plots()
-    assert len(reads) == 5
-    assert len(frames) == 4
+    assert len(reads) == 4
+    assert len(frames) == 6
