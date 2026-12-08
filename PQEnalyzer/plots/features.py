@@ -274,6 +274,17 @@ def iter_histogram_guides(energies, info_parameter, options):
         yield HistogramGuide(feature, feature.label, float(values[0]))
 
 
+def overlay_reason(error):
+    """
+    Return a short, user-facing reason why an overlay was skipped.
+    """
+
+    message = str(error)
+    if message == "Window size must be positive":
+        return "Running Average needs a window of 1 or more samples."
+    return message
+
+
 def running_average_window(values, requested_window_size, *, policy):
     """
     Return a positive running-average window for a series.
@@ -286,7 +297,7 @@ def running_average_window(values, requested_window_size, *, policy):
             raise
         window_size = len(values)
 
-    if policy == "clamp":
+    if policy in {"clamp", "fit"}:
         window_size = min(window_size, len(values))
 
     return window_size

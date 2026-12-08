@@ -13,7 +13,11 @@ from .features import PLOT_FEATURES
 from .labels import parameter_label
 from .legend import LegendControl
 from .options import PlotOptions
-from .theme import apply_figure_theme, apply_matplotlib_theme
+from .theme import (
+    apply_figure_theme,
+    apply_matplotlib_theme,
+    palette_for_appearance_mode,
+)
 
 
 logger = get_logger(__name__)
@@ -372,6 +376,22 @@ class Plot(metaclass=ABCMeta):
         legend_options.update(kwargs)
         self.ax.legend(**legend_options)
         return True
+
+    def show_note(self, message: str) -> None:
+        """
+        Show a short message in the lower-left corner of the plot.
+        """
+
+        palette = palette_for_appearance_mode(
+            getattr(self.app, "appearance_mode", None))
+        self.ax.text(
+            0.01, 0.01, message,
+            transform=self.ax.transAxes,
+            ha="left", va="bottom",
+            color=palette["warning.color"],
+            fontsize="small",
+            zorder=6,
+        )
 
     def parameter_axis_label(self, info_parameter: str) -> str:
         """
