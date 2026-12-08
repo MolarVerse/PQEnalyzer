@@ -115,7 +115,7 @@ python -m pip install PQEnalyzer
 ```
 
 Keep `simulation.info` beside `simulation.en`. Browser mode opens
-<http://127.0.0.1:8766>. In the browser, multiple files form one dataset in command-line order:
+<http://127.0.0.1:8766>. In the browser, multiple files form one dataset. Separate time segments join in time order; overlapping files keep command-line order:
 
 ```bash
 pqenalyzer web md-01.en md-02.en

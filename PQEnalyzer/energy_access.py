@@ -238,6 +238,27 @@ def concatenate_parameter(energies: list, info_parameter: str) -> np.ndarray:
         ])
 
 
+def time_ordered_segments(energies: list) -> list:
+    """
+    Return separate time segments in time order, else keep the given order.
+
+    Overlapping files (restarts, replicas) keep their command-line order.
+    """
+
+    ranges = []
+    for energy in energies:
+        time = np.asarray(simulation_time(energy), dtype=float)
+        if time.size == 0 or not np.all(np.isfinite(time)):
+            return list(energies)
+        ranges.append((time[0], time[-1]))
+
+    order = sorted(range(len(energies)), key=lambda index: ranges[index][0])
+    for previous, current in zip(order, order[1:]):
+        if ranges[previous][1] >= ranges[current][0]:
+            return list(energies)
+    return [energies[index] for index in order]
+
+
 def concatenate_series(energies: list, info_parameter: str) -> EnergySeries:
     """
     Return one normalized parameter series across multiple energy files.
@@ -247,14 +268,15 @@ def concatenate_series(energies: list, info_parameter: str) -> EnergySeries:
     the returned series can safely use the first matching file's unit.
     """
 
-    matching_energies = energies_with_parameter(energies, info_parameter)
+    matching_energies = time_ordered_segments(
+        energies_with_parameter(energies, info_parameter))
     if not matching_energies:
         raise ValueError(
             f"Parameter {info_parameter} is not present in any input file.")
 
     return EnergySeries(
         time=concatenate_time(matching_energies),
-        values=concatenate_parameter(energies, info_parameter),
+        values=concatenate_parameter(matching_energies, info_parameter),
         label=info_parameter,
         unit=parameter_unit(matching_energies[0], info_parameter),
     )
