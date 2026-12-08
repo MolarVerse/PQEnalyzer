@@ -357,7 +357,10 @@ class Plot(metaclass=ABCMeta):
 
         self.labels(self.info_parameter)
         self.line_picker.arm()
-        if not any(len(simulation_time(energy)) for energy in self.reader.energies):
+        visible = self.visible_energies()
+        if self.reader.energies and not visible:
+            self.show_note("All files hidden")
+        elif not any(len(simulation_time(energy)) for energy in visible):
             self.show_note("Waiting for data")
         self.legend_control.attach(self.ax.get_legend())
         self.apply_theme()
@@ -396,7 +399,17 @@ class Plot(metaclass=ABCMeta):
 
         joined = self.join_control is not None and self.join_control.joined
         return series_groups(self.reader.filenames, self.reader.energies,
-                             info_parameter, joined)
+                             info_parameter, joined,
+                             getattr(self.app, "hidden_files", frozenset()))
+
+    def visible_energies(self) -> list:
+        """
+        Return the energies of files that are not hidden.
+        """
+
+        hidden = getattr(self.app, "hidden_files", frozenset())
+        return [energy for index, energy in enumerate(self.reader.energies)
+                if index not in hidden]
 
     def show_note(self, message: str) -> None:
         """

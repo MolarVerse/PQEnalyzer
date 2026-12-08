@@ -123,13 +123,16 @@ class PlotTime(Plot):
         None
         """
 
+        if not self.visible_energies():
+            return None
+
         try:
             unit = parameter_unit_for_energies(
                 self.reader.energies,
                 info_parameter,
             )
             for overlay in iter_time_series_overlays(
-                self.reader.energies,
+                self.visible_energies(),
                 info_parameter,
                 self.options,
                 window_policy="fit",
