@@ -1358,6 +1358,13 @@ def test_line_picker_highlights_nearest_file_and_names_it():
     assert plot.line_picker.annotation.get_text() == "series-1.en\n2.2 at 2"
     assert first.get_alpha() < 0.5
 
+    plot.line_picker.selected = "gone.en"
+    plot.redraw()
+    first = plot.ax.lines[0]
+    assert plot.line_picker.annotation is None
+    assert first.get_alpha() == 0.92
+
+    click(2, 2.19)
     click(1, 3.3)
     assert plot.line_picker.annotation is None
     assert first.get_alpha() == 0.92
