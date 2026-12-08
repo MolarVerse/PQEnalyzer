@@ -53,6 +53,8 @@ class LinePicker:
                 self.annotation.remove()
             self.annotation = None
         target = None
+        names = {_name(line) for ax in self.figure.axes for line in ax.lines}
+        selected = self.selected if self.selected in names else None
         for ax in self.figure.axes:
             for line in ax.lines:
                 name = _name(line)
@@ -61,10 +63,10 @@ class LinePicker:
                 if not hasattr(line, "_picker_style"):
                     line._picker_style = (line.get_alpha(), line.get_linewidth())
                 alpha, width = line._picker_style
-                if self.selected is None:
+                if selected is None:
                     line.set_alpha(alpha)
                     line.set_linewidth(width)
-                elif name == self.selected:
+                elif name == selected:
                     line.set_alpha(1.0)
                     line.set_linewidth(width * 1.8)
                     line.set_zorder(max(line.get_zorder(), 5))
