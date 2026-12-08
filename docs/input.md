@@ -31,6 +31,9 @@ for final completion status.
   `pqenalyzer run-*.en` passes `run-10.en` before `run-2.en`, but the
   combined series still runs from `run-1.en` to `run-60.en`. Files whose
   times overlap, such as restarts or replicas, keep command-line order.
+- An empty energy file, for example from a job that has just started, opens
+  as **waiting for data** and fills in once rows arrive. Keep its `.info`
+  beside it, or let PQ write the column header first.
 - Shared parameter labels must have identical units. A mismatch is rejected;
   units are not converted.
 - If one file cannot be read, PQEnalyzer stops and names it, for example

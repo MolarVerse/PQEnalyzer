@@ -205,6 +205,8 @@ def iter_time_series_overlays(
         return
 
     energy_series = concatenate_series(energies, info_parameter)
+    if energy_series.values.size == 0:
+        return
 
     if options.mean:
         feature = PLOT_FEATURES_BY_KEY["mean"]
@@ -256,6 +258,8 @@ def iter_histogram_guides(energies, info_parameter, options):
     """
 
     energy_series = concatenate_series(energies, info_parameter)
+    if energy_series.values.size == 0:
+        return
 
     if options.mean:
         feature = PLOT_FEATURES_BY_KEY["mean"]

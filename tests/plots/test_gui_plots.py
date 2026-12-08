@@ -1232,3 +1232,40 @@ def test_native_legend_checkbox_works_from_keyboard(plot_class):
     finally:
         plt.close("all")
         plt.switch_backend(backend)
+
+
+def test_time_plot_marks_empty_file_and_keeps_statistics():
+    app = FakeApp([FakeEnergy([]), FakeEnergy([1, 2, 3])], mean=True)
+    app.plot_main_data.set(False)
+    plot = PlotTime(app)
+    plot.info_parameter = "PARAMETER"
+
+    plot.plot_data()
+
+    assert plot.ax.get_legend_handles_labels()[1] == [
+        "series-0.en (waiting for data)",
+        "series-1.en (3 unit)",
+        "Mean (2 unit)",
+    ]
+    assert len(plot.ax.texts) == 0
+
+
+@pytest.mark.parametrize("plot_type", [PlotTime, PlotHistogram])
+def test_plots_wait_when_every_file_is_empty(plot_type):
+    app = FakeApp([FakeEnergy([])], mean=True, median=True)
+    app.plot_main_data.set(False)
+    plot = plot_type(app)
+    plot.info_parameter = "PARAMETER"
+
+    plot.plot_data()
+
+    assert [text.get_text() for text in plot.ax.texts] == ["Waiting for data"]
+
+
+def test_histogram_skips_empty_file():
+    app = FakeApp([FakeEnergy([]), FakeEnergy([1, 2, 3, 5])])
+    plot = PlotHistogram(app)
+
+    plot.main_data("PARAMETER")
+
+    assert [line.get_label() for line in plot.ax.lines] == ["series-1.en KDE"]

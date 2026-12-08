@@ -126,7 +126,7 @@ class TestReader:
             Reader(list_filenames, MDEngineFormat.PQ)
 
     @pytest.mark.parametrize("example_dir", ["tests/data/"], indirect=False)
-    def test_empty_file(self, example_dir):
+    def test_empty_file_without_columns(self, example_dir):
         list_filenames = [example_dir + "empty.en"]
 
         with pytest.raises(EnergyError):
@@ -191,3 +191,15 @@ def test_read_changed_skips_only_the_unreadable_file(tmp_path):
     assert set(failed) == {paths[1].resolve()}
     assert len(reader.energies[0].simulation_time) == 4
     assert reader.energies[1] is old_bad
+
+
+def test_empty_energy_file_waits_for_rows(tmp_path):
+    empty = tmp_path / "started.en"
+    empty.write_text("")
+    shutil.copy("tests/data/md-01.info", tmp_path / "started.info")
+
+    reader = Reader(["tests/data/md-01.en", str(empty)], MDEngineFormat.PQ)
+
+    assert reader.energies[1].temperature.size == 0
+    assert list(reader.energies[1].info) == list(reader.energies[0].info)
+    assert reader.energies[1].units == reader.energies[0].units

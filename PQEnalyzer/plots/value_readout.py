@@ -51,6 +51,8 @@ def latest_value_label(label, values, unit="") -> str:
     """
 
     values = np.asarray(values, dtype=float)
+    if values.size == 0:
+        return f"{label} (waiting for data)"
     finite_values = values[np.isfinite(values)]
     if finite_values.size == 0:
         return label
