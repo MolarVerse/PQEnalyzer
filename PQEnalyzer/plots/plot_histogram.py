@@ -80,16 +80,15 @@ class PlotHistogram(Plot):
             if not has_parameter(energy, info_parameter):
                 continue
 
-            data = parameter_values(energy, info_parameter)
             cache_key = (id(energy), info_parameter)
+            cached = self._kde_cache.get(cache_key)
+            if cached is None or cached[0] is not energy:
+                data = parameter_values(energy, info_parameter)
+                curve = (None if np.unique(data).size == 1
+                         else _calculate_kde_curve(data))
+                self._kde_cache[cache_key] = (energy, curve)
 
-            if cache_key not in self._kde_cache:
-                if np.unique(data).size == 1:
-                    self._kde_cache[cache_key] = None
-                else:
-                    self._kde_cache[cache_key] = _calculate_kde_curve(data)
-
-            curve = self._kde_cache[cache_key]
+            curve = self._kde_cache[cache_key][1]
             if curve is None:
                 logger.warning("Data zero. No histogram available.")
                 continue
@@ -120,10 +119,14 @@ class PlotHistogram(Plot):
 
     def invalidate_data_cache(self) -> None:
         """
-        Drop KDE curves after live data is re-read.
+        Drop KDE curves of files that were re-read.
         """
 
-        self._kde_cache.clear()
+        current = {id(energy): energy for energy in self.reader.energies}
+        self._kde_cache = {
+            key: value for key, value in self._kde_cache.items()
+            if current.get(key[0]) is value[0]
+        }
 
     def labels(self, info_parameter: str) -> None:
         """

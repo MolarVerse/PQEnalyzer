@@ -264,8 +264,8 @@ def test_histogram_labels_use_distribution_title_and_density_axis():
     assert plot.ax.get_ylim()[0] == 0
 
 
-def test_histogram_reuses_kde_until_data_refresh(monkeypatch):
-    app = FakeApp([FakeEnergy([1, 2, 3, 4])])
+def test_histogram_recalculates_only_changed_files(monkeypatch):
+    app = FakeApp([FakeEnergy([1, 2, 3, 4]), FakeEnergy([2, 3, 4, 5])])
     plot = PlotHistogram(app)
     plot.info_parameter = "PARAMETER"
     calculation_calls = []
@@ -283,11 +283,14 @@ def test_histogram_reuses_kde_until_data_refresh(monkeypatch):
     plot.redraw()
     plot.redraw()
 
-    assert len(calculation_calls) == 1
-
-    plot.refresh(show=False)
-
     assert len(calculation_calls) == 2
+
+    app.reader.energies[1] = FakeEnergy([3, 4, 5, 6])
+    plot.invalidate_data_cache()
+    plot.redraw()
+
+    assert len(calculation_calls) == 3
+    np.testing.assert_array_equal(calculation_calls[-1], [3, 4, 5, 6])
 
 
 def test_time_main_data_uses_readable_filenames_and_latest_readout():
