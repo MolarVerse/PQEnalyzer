@@ -11,6 +11,7 @@ from PQAnalysis.physical_data import Energy
 from PQAnalysis.traj import MDEngineFormat
 
 from .changed_files import refreshed_energies
+from .input_errors import read_input
 from .energy_header import EnergyHeaderError, has_pq_header, read_pq_header
 
 
@@ -81,7 +82,8 @@ class Reader:
         self.__validate_filenames()
 
         energies = [
-            self.__read_energy_file(filename) for filename in self.filenames
+            read_input(self.__read_energy_file, filename)
+            for filename in self.filenames
         ]
 
         self.__validate_energy_compatibility(energies)

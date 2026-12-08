@@ -8,6 +8,7 @@ multi-file and live-refresh interface shared by PQEnalyzer's user interfaces.
 from PQAnalysis.io import read_optimizer_file
 
 from .changed_files import refreshed_energies
+from .input_errors import read_input
 
 
 class OptimizerReader:
@@ -31,7 +32,8 @@ class OptimizerReader:
 
         self._validate_filenames()
         energies = [
-            self._read_optimizer_file(filename) for filename in self.filenames
+            read_input(self._read_optimizer_file, filename)
+            for filename in self.filenames
         ]
         self.energies = energies
 
