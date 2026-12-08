@@ -10,7 +10,7 @@ from ..energy_access import (
     series,
 )
 from .._logging import get_logger
-from .features import iter_time_series_overlays
+from .features import iter_time_series_overlays, overlay_reason
 from .labels import unique_path_labels
 from .plot import Plot
 from .theme import series_color
@@ -139,6 +139,7 @@ class PlotTime(Plot):
                 self.reader.energies,
                 info_parameter,
                 self.options,
+                window_policy="fit",
             ):
                 self.ax.plot(
                     overlay.time,
@@ -149,5 +150,6 @@ class PlotTime(Plot):
                 )
         except ValueError as error:
             logger.warning("%s", error)
+            self.show_note(f"Not drawn: {overlay_reason(error)}")
 
         return None

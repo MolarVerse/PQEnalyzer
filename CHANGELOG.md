@@ -3,6 +3,7 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Desktop plots now say why an overlay is missing, and a running-average window longer than the data uses all samples instead of drawing nothing.
 - When a file cannot be opened at startup, PQEnalyzer now names that file.
 - Desktop Histogram windows no longer freeze on every refresh with many files; only changed files are recalculated.
 - Desktop Auto-Refresh keeps updating the other files when one file has a broken line, and names that file.

@@ -40,7 +40,11 @@ Choose Parameter, select any overlays, then open a plot window.
 | **Live Monitor** | Open the grid; double-click a panel to focus it; `f` fits the grid |
 | **Auto-Refresh** | Update every open plot when any loaded file changes |
 | **Plot text size** | Make plot labels larger or smaller without resizing the window |
-| **Window length (samples)** | Turn on **Running Average**, then enter how many consecutive samples to average. For example, enter `10` to average ten recorded values at a time. |
+| **Window length (samples)** | Turn on **Running Average**, then enter how many consecutive samples to average. For example, enter `10` to average ten recorded values at a time. A window longer than the data uses all samples; the legend shows the length used. |
+
+If an overlay cannot be drawn, the plot says why in its lower-left corner, for
+example **Not drawn: Difference plotting requires shared simulation-time
+values.**
 
 To add a mean line to just one window, click inside that plot. Check that
 **Editing:** above Statistics names the quantity and plot type you want, then

@@ -525,6 +525,34 @@ def test_running_average_rejects_invalid_window_size_without_crashing(caplog):
     plot.statistics("PARAMETER")
 
     assert "Window size must be positive" in caplog.text
+    assert [text.get_text() for text in plot.ax.texts] == [
+        "Not drawn: Running Average needs a window of 1 or more samples."]
+
+
+def test_running_average_fits_window_to_short_data():
+    app = FakeApp([FakeEnergy([1, 2, 3, 4])],
+                  running_average=True,
+                  window_size="500")
+    plot = PlotTime(app)
+
+    plot.statistics("PARAMETER")
+
+    assert plot.ax.get_legend_handles_labels()[1] == [
+        "Running Average (4) (2.5 unit)"]
+    assert len(plot.ax.texts) == 0
+
+
+def test_difference_without_shared_time_explains_missing_line():
+    first = FakeEnergy([5, 6, 7])
+    second = FakeEnergy([1, 2, 4])
+    second.simulation_time = np.array([10, 11, 12])
+    plot = PlotTime(FakeApp([first, second], difference=True))
+
+    plot.statistics("PARAMETER")
+
+    assert len(plot.ax.lines) == 0
+    assert plot.ax.texts[0].get_text().startswith(
+        "Not drawn: Difference plotting requires shared")
 
 
 def test_time_statistics_draw_expected_overlay_series():
