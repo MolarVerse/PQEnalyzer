@@ -4,6 +4,9 @@
 ## [Unreleased]
 
 - When a file cannot be opened at startup, PQEnalyzer now names that file.
+- Desktop Histogram windows no longer freeze on every refresh with many files; only changed files are recalculated.
+- Desktop Auto-Refresh keeps updating the other files when one file has a broken line, and names that file.
+- Statistics and the browser dataset now join separate time segments in time order, so `run-*.en` no longer mixes `run-10.en` before `run-2.en`.
 - Desktop plots now update when any loaded input changes, not just the last file.
 - Desktop statistics controls now name the plot they edit.
 - Clarify that the Desktop scale changes plot text and that the running average window counts samples.

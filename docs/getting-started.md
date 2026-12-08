@@ -56,10 +56,13 @@ choice when the data refreshes.
 To compare two running jobs, run `pqenalyzer first.en second.en` on your desktop
 and leave **Auto-Refresh** checked. Either file can grow. **Last data update** shows
 when Desktop last loaded a change, not when the simulation last ran. If a row
-is incomplete, the plots keep their last good data until the writer finishes it.
+is incomplete, that file keeps its last good data until the writer finishes
+the row. The other files keep updating, and the status names the file, for
+example **Could not read run-7.en · Showing its last good data**.
 
 Desktop raw series and KDEs keep files separate; statistic overlays pool the
-files. **Difference (1 − 2)** subtracts file 2 from file 1 at matching time or
+files. With many files, an open Histogram recalculates only the KDEs of
+files that changed. **Difference (1 − 2)** subtracts file 2 from file 1 at matching time or
 step values, with exactly two files and no interpolation.
 
 ## Browser
@@ -113,7 +116,7 @@ python -m pip install PQEnalyzer
 ```
 
 Keep `simulation.info` beside `simulation.en`. Browser mode opens
-<http://127.0.0.1:8766>. In the browser, multiple files form one dataset in command-line order:
+<http://127.0.0.1:8766>. In the browser, multiple files form one dataset. Separate time segments join in time order; overlapping files keep command-line order:
 
 ```bash
 pqenalyzer web md-01.en md-02.en

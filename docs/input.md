@@ -27,6 +27,10 @@ for final completion status.
 
 - Files are read in command-line order. A selected parameter uses only files
   containing that parameter, in that order.
+- Separate time segments are joined in time order. For example,
+  `pqenalyzer run-*.en` passes `run-10.en` before `run-2.en`, but the
+  combined series still runs from `run-1.en` to `run-60.en`. Files whose
+  times overlap, such as restarts or replicas, keep command-line order.
 - Shared parameter labels must have identical units. A mismatch is rejected;
   units are not converted.
 - If one file cannot be read, PQEnalyzer stops and names it, for example

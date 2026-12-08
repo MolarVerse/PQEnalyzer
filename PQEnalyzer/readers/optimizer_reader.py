@@ -38,9 +38,10 @@ class OptimizerReader:
         self.energies = energies
 
     def read_changed(self, paths):
-        """Replace changed inputs only after the whole batch parses."""
-        energies = refreshed_energies(self, paths, self._read_optimizer_file)
-        self.energies = energies
+        """Replace readable changed inputs; return the ones that failed."""
+        self.energies, failed = refreshed_energies(
+            self, paths, self._read_optimizer_file)
+        return failed
 
     def read_last(self):
         """

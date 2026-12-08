@@ -91,10 +91,11 @@ class Reader:
         self.energies = energies
 
     def read_changed(self, paths):
-        """Replace changed inputs only after the whole batch parses."""
-        energies = refreshed_energies(self, paths, self.__read_energy_file)
-        self.__validate_energy_compatibility(energies)
-        self.energies = energies
+        """Replace readable changed inputs; return the ones that failed."""
+        self.energies, failed = refreshed_energies(
+            self, paths, self.__read_energy_file,
+            self.__validate_energy_compatibility)
+        return failed
 
     def read_last(self):
         """
