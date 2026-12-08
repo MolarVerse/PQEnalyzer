@@ -171,3 +171,23 @@ class TestReader:
 
         with pytest.raises(ValueError, match="same units"):
             reader.read_last()
+
+
+def test_read_changed_skips_only_the_unreadable_file(tmp_path):
+    from pathlib import Path
+
+    paths = [tmp_path / name for name in ("good.en", "bad.en")]
+    rows = Path("tests/data/md-01.en").read_text().splitlines(keepends=True)
+    for path in paths:
+        path.write_text("".join(rows[:3]))
+        shutil.copy("tests/data/md-01.info", path.with_suffix(".info"))
+    reader = Reader([str(path) for path in paths], MDEngineFormat.PQ)
+    old_bad = reader.energies[1]
+
+    paths[0].write_text("".join(rows[:4]))
+    paths[1].write_text("".join(rows[:3]) + "1 2 3\n")
+    failed = reader.read_changed({path.resolve() for path in paths})
+
+    assert set(failed) == {paths[1].resolve()}
+    assert len(reader.energies[0].simulation_time) == 4
+    assert reader.energies[1] is old_bad
