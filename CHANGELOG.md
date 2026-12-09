@@ -3,6 +3,7 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Desktop plots open and redraw much faster for long runs; zooming in still shows every sample.
 - A Desktop file list hides or shows single input files in every plot.
 - Click a line in a Desktop plot to highlight it and see its file name and value.
 - Desktop plots and Live Monitor have a **Join files** checkbox that draws many restart files as one line.

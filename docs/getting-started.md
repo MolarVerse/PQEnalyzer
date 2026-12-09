@@ -88,6 +88,10 @@ is incomplete, that file keeps its last good data until the writer finishes
 the row. The other files keep updating, and the status names the file, for
 example **Could not read run-7.en · Showing its last good data**.
 
+Long lines are drawn with at most about 8,000 points that keep every peak and
+dip. When you zoom in with the toolbar, the visible part is drawn again from
+all samples, so no detail is lost.
+
 Desktop raw series and KDEs keep files separate; statistic overlays pool the
 files. With many files, an open Histogram recalculates only the KDEs of
 files that changed. **Difference (1 − 2)** subtracts file 2 from file 1 at matching time or
