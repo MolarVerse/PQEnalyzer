@@ -55,6 +55,10 @@ To add a mean line to just one window, click inside that plot. Check that
 check **Mean**. Other open plots stay unchanged. When the label says
 **Settings for the next plot**, your choices apply to the next plot you open.
 
+On Linux, some Python builds (for example the ones `uv` installs) cannot load
+CustomTkinter's icon font. PQEnalyzer then draws ticks and menu arrows as
+shapes, so they look the same everywhere.
+
 The main window and the file list work without a mouse. Press Tab to move
 from control to control, top to bottom; the focused control gets a dark
 outline or blue label. Press Space or Enter to check a box or press a button,
