@@ -1250,3 +1250,21 @@ button.pq-tag:focus-visible {
   cursor: pointer;
 }
 .simulation-timing { flex-basis: 100%; }
+
+/* ---- files: show or hide single input files ------------------------------------ */
+
+.toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-list-actions {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 4px -8px;
+}
+
+.file-list {
+  margin-top: 4px;
+}

@@ -8,6 +8,8 @@ import {
   type Meta,
   type Parameter,
   type SummaryEntry,
+  type FileView,
+  ALL_FILES,
 } from "../api";
 import { useLiveStatus } from "./useLiveStatus";
 
@@ -18,7 +20,7 @@ import { useLiveStatus } from "./useLiveStatus";
  * generation counter tells parameter charts when a refresh reloaded the
  * session so they can fetch their current data too.
  */
-export function useSession() {
+export function useSession(view: FileView = ALL_FILES) {
   const [meta, setMeta] = useState<Meta | null>(null);
   const [parameters, setParameters] = useState<Parameter[]>([]);
   const [summaries, setSummaries] = useState<SummaryEntry[]>([]);
@@ -27,6 +29,9 @@ export function useSession() {
   const [error, setError] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [generation, setGeneration] = useState(0);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const excludeKey = view.exclude.join(",");
   const autoRefreshRef = useRef(autoRefresh);
   autoRefreshRef.current = autoRefresh;
 
@@ -37,7 +42,7 @@ export function useSession() {
       const [loadedMeta, loadedParams, loadedSummaries] = await Promise.all([
         fetchMeta(),
         fetchParameters(),
-        fetchSummaries(),
+        fetchSummaries(viewRef.current),
       ]);
       setMeta(loadedMeta);
       setParameters(loadedParams);
@@ -54,6 +59,20 @@ export function useSession() {
   useEffect(() => {
     void loadSession();
   }, [loadSession]);
+
+  // Hiding or showing files changes the dashboard numbers.
+  const firstExclude = useRef(true);
+  useEffect(() => {
+    if (firstExclude.current) {
+      firstExclude.current = false;
+      return;
+    }
+    let active = true;
+    fetchSummaries(viewRef.current)
+      .then((loaded) => { if (active) setSummaries(loaded); })
+      .catch(() => { if (active) setSummaries([]); });
+    return () => { active = false; };
+  }, [excludeKey]);
 
   const refreshNow = useCallback(async () => {
     const fresh = await postRefresh();

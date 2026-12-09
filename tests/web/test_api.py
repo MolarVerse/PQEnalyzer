@@ -589,3 +589,51 @@ def test_run_progress_rejects_invalid_snapshot(tmp_path, invalid):
     path.write_text(json.dumps(snapshot | invalid), encoding="utf-8")
     with TestClient(create_app([MD_01], run_progress=path)) as managed:
         assert managed.get("/api/run-progress").status_code == 503
+
+
+def test_series_marks_where_each_file_starts(client):
+    response = client.get("/api/series", params={"parameter": "TEMPERATURE"})
+
+    item = response.json()["series"][0]
+    assert [segment["label"] for segment in item["segments"]] == [
+        "md-01.en", "md-02.en"]
+    starts = [segment["start"] for segment in item["segments"]]
+    assert starts[0] == item["time"][0] and starts[0] < starts[1]
+
+
+def test_split_series_returns_one_line_per_file(client):
+    response = client.get("/api/series",
+                          params={"parameter": "TEMPERATURE", "split": "true"})
+
+    body = response.json()
+    assert [item["label"] for item in body["series"]] == ["md-01.en", "md-02.en"]
+    assert body["source_count"] == 2
+    assert all(item["rows"] == 5 for item in body["series"])
+
+
+def test_hidden_files_leave_every_endpoint(client):
+    full = client.get("/api/series", params={"parameter": "TEMPERATURE"}).json()
+    hidden = client.get("/api/series",
+                        params={"parameter": "TEMPERATURE", "exclude": "1"}).json()
+    assert hidden["source_count"] == 1
+    assert hidden["series"][0]["rows"] == full["series"][0]["rows"] - 5
+
+    summary = client.get("/api/summary",
+                         params={"parameter": "TEMPERATURE", "exclude": "1"}).json()
+    assert summary["combined"]["rows"] == 5
+    entries = client.get("/api/summaries", params={"exclude": "1"}).json()
+    temperature = [entry for entry in entries["summaries"]
+                   if entry["name"] == "TEMPERATURE"][0]
+    assert temperature["combined"]["rows"] == 5
+    assert client.get("/api/histogram",
+                      params={"parameter": "TEMPERATURE", "exclude": "0"}).status_code == 200
+    assert client.get("/api/overlays", params={
+        "parameter": "TEMPERATURE", "mean": "true", "exclude": "0"}).status_code == 200
+
+
+def test_hiding_every_file_is_reported(client):
+    response = client.get("/api/series",
+                          params={"parameter": "TEMPERATURE", "exclude": "0,1"})
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "All files are hidden."

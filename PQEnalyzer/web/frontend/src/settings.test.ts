@@ -39,10 +39,14 @@ describe("loadSettings", () => {
       version: 1,
       overlays: { mean: true, running_average: true },
       sortMode: "drift",
+      hiddenFiles: ["/runs/run-2.en"],
+      splitFiles: true,
     });
     const loaded = loadSettings(storage);
     expect(loaded.overlays).toEqual({ mean: true, running_average: true });
     expect(loaded.sortMode).toBe("drift");
+    expect(loaded.hiddenFiles).toEqual(["/runs/run-2.en"]);
+    expect(loaded.splitFiles).toBe(true);
   });
 
   it("drops retired run comparisons and unknown overlay keys", () => {

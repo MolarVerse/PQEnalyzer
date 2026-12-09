@@ -3,6 +3,8 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Browser: the tooltip names the file of each point, a **Files** list hides single files, and **Show files separately** draws one line per file.
+
 ## [v0.14.0] - 2026-12-09
 
 ### Many files and long runs

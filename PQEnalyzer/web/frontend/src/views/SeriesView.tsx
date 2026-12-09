@@ -97,6 +97,7 @@ export function SeriesView({
           color: SERIES_COLORS[index % SERIES_COLORS.length],
           width: 1.5,
           endpoint: true,
+          segments: item.segments,
         })) ?? [];
     const derived = overlays.filter((overlay) => overlay.axis === "time").map((overlay) => ({
       key: `overlay-${overlay.key}`,
@@ -119,8 +120,11 @@ export function SeriesView({
 
   const caption = useMemo(() => {
     if (!series) return undefined;
-    const item = series.series[0];
-    return `${item.rows.toLocaleString()} samples · ${series.source_count} file${series.source_count === 1 ? "" : "s"}${item.downsampled ? ` · ${item.values.length.toLocaleString()} plotted` : ""}`;
+    const rows = series.series.reduce((total, item) => total + item.rows, 0);
+    const plotted = series.series.reduce((total, item) => total + item.values.length, 0);
+    const thinned = series.series.some((item) => item.downsampled);
+    const separate = series.series.length > 1 ? " shown separately" : "";
+    return `${rows.toLocaleString()} samples · ${series.source_count} file${series.source_count === 1 ? "" : "s"}${separate}${thinned ? ` · ${plotted.toLocaleString()} plotted` : ""}`;
   }, [series]);
 
   /** MSER truncation estimate for the series chart. */

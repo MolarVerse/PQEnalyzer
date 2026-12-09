@@ -9,6 +9,8 @@ import {
   type OverlayItem,
   type SeriesResponse,
   type SummaryResponse,
+  type FileView,
+  ALL_FILES,
 } from "../api";
 import type { Mode } from "../mode";
 
@@ -22,7 +24,9 @@ export function useParameterData(
   bins: string,
   mode: Mode,
   generation: number,
+  view: FileView = ALL_FILES,
 ) {
+  const viewKey = `${view.exclude.join(",")}|${view.split}`;
   const [series, setSeries] = useState<SeriesResponse | null>(null);
   const [overlays, setOverlays] = useState<OverlayItem[]>([]);
   const [histogram, setHistogram] = useState<HistogramResponse | null>(null);
@@ -38,14 +42,14 @@ export function useParameterData(
     setSummary(null);
     setSummaryError(null);
     if (focus) {
-      fetchSummary(focus)
+      fetchSummary(focus, view)
         .then((loaded) => { if (active) setSummary(loaded); })
         .catch((error: unknown) => {
           if (active) setSummaryError(error instanceof Error ? error.message : String(error));
         });
     }
     return () => { active = false; };
-  }, [focus, generation]);
+  }, [focus, generation, viewKey]);
 
   useEffect(() => {
     let active = true;
@@ -54,13 +58,13 @@ export function useParameterData(
     if (!focus || mode !== "series") {
       return () => { active = false; };
     }
-    fetchSeries(focus)
+    fetchSeries(focus, view)
       .then((loaded) => { if (active) setSeries(loaded); })
       .catch((error: unknown) => {
         if (active) setSeriesError(error instanceof Error ? error.message : String(error));
       });
     return () => { active = false; };
-  }, [focus, mode, generation]);
+  }, [focus, mode, generation, viewKey]);
 
   useEffect(() => {
     let active = true;
@@ -74,7 +78,7 @@ export function useParameterData(
       return () => { active = false; };
     }
     setOverlaysLoading(true);
-    fetchOverlays(focus, flags, windowSize)
+    fetchOverlays(focus, flags, windowSize, view)
       .then((loaded) => {
         if (active) {
           setOverlays(loaded.overlays);
@@ -88,21 +92,21 @@ export function useParameterData(
         }
       });
     return () => { active = false; };
-  }, [focus, mode, series?.parameter, flags, windowSize, generation]);
+  }, [focus, mode, series?.parameter, flags, windowSize, generation, viewKey]);
 
   useEffect(() => {
     let active = true;
     setHistogram(null);
     setHistogramError(null);
     if (focus && mode === "histogram") {
-      fetchHistogram(focus, bins)
+      fetchHistogram(focus, bins, view)
         .then((loaded) => { if (active) setHistogram(loaded); })
         .catch((error: unknown) => {
           if (active) setHistogramError(error instanceof Error ? error.message : String(error));
         });
     }
     return () => { active = false; };
-  }, [focus, mode, bins, generation]);
+  }, [focus, mode, bins, generation, viewKey]);
 
   const focusedSeries = series?.parameter === focus ? series : null;
   return {

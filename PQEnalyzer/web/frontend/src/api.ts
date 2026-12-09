@@ -29,6 +29,12 @@ export interface Parameter {
   kind: ParameterKind;
 }
 
+export interface SeriesSegment {
+  label: string;
+  /** First plotted x value of this file inside a combined series. */
+  start: number;
+}
+
 export interface SeriesItem {
   label: string;
   rows: number;
@@ -37,6 +43,7 @@ export interface SeriesItem {
   max: number | null;
   time: (number | null)[];
   values: (number | null)[];
+  segments?: SeriesSegment[];
 }
 
 export interface SeriesResponse {
@@ -147,12 +154,28 @@ export const fetchMeta = () => get<Meta>(appApi("/api/meta"));
 export const fetchStatus = () => get<StatusResponse>(appApi("/api/status"));
 export const fetchParameters = () =>
   get<{ parameters: Parameter[] }>(appApi("/api/parameters")).then((r) => r.parameters);
-export const fetchSeries = (parameter: string) =>
-  get<SeriesResponse>(appApi(`/api/series?parameter=${encodeURIComponent(parameter)}`));
-export const fetchSummary = (parameter: string) =>
-  get<SummaryResponse>(appApi(`/api/summary?parameter=${encodeURIComponent(parameter)}`));
-export const fetchSummaries = () =>
-  get<{ summaries: SummaryEntry[] }>(appApi("/api/summaries")).then((r) => r.summaries);
+/** Which files the user has hidden, and whether files are drawn separately. */
+export interface FileView {
+  exclude: number[];
+  split: boolean;
+}
+
+export const ALL_FILES: FileView = { exclude: [], split: false };
+
+/** Query suffix for hidden files (and the split view where it applies). */
+export function fileViewQuery(view: FileView, withSplit = false): string {
+  const parts: string[] = [];
+  if (view.exclude.length) parts.push(`exclude=${view.exclude.join(",")}`);
+  if (withSplit && view.split) parts.push("split=true");
+  return parts.map((part) => `&${part}`).join("");
+}
+
+export const fetchSeries = (parameter: string, view: FileView = ALL_FILES) =>
+  get<SeriesResponse>(appApi(`/api/series?parameter=${encodeURIComponent(parameter)}${fileViewQuery(view, true)}`));
+export const fetchSummary = (parameter: string, view: FileView = ALL_FILES) =>
+  get<SummaryResponse>(appApi(`/api/summary?parameter=${encodeURIComponent(parameter)}${fileViewQuery(view)}`));
+export const fetchSummaries = (view: FileView = ALL_FILES) =>
+  get<{ summaries: SummaryEntry[] }>(appApi(`/api/summaries?${fileViewQuery(view).slice(1)}`)).then((r) => r.summaries);
 export function histogramBinSelection(raw: string): string {
   if (!raw.trim()) return "auto";
   const value = Number(raw);
@@ -161,17 +184,19 @@ export function histogramBinSelection(raw: string): string {
     : "auto";
 }
 
-export const fetchHistogram = (parameter: string, bins: string) =>
+export const fetchHistogram = (parameter: string, bins: string, view: FileView = ALL_FILES) =>
   get<HistogramResponse>(
-    appApi(`/api/histogram?parameter=${encodeURIComponent(parameter)}&bins=${histogramBinSelection(bins)}`),
+    appApi(`/api/histogram?parameter=${encodeURIComponent(parameter)}&bins=${histogramBinSelection(bins)}${fileViewQuery(view)}`),
   );
 
 export function fetchOverlays(
   parameter: string,
   flags: OverlayFlags,
   windowSize: string,
+  view: FileView = ALL_FILES,
 ): Promise<{ overlays: OverlayItem[] }> {
   const query = new URLSearchParams({ parameter });
+  if (view.exclude.length) query.set("exclude", view.exclude.join(","));
   (Object.keys(flags) as (keyof OverlayFlags)[]).forEach((key) => {
     if (flags[key]) query.set(key, "true");
   });

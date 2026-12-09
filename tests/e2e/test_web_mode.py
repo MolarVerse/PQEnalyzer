@@ -248,11 +248,13 @@ def test_web_analysis_flow_in_browser(tmp_path):
             chart = page.get_by_role("group", name="Time series chart.", exact=False)
             chart.focus()
             chart.press("Home")
-            expect(chart.locator("[aria-live]")).to_contain_text("All data")
+            expect(chart.locator("[aria-live]")).to_contain_text("md-01.en")
+            chart.press("End")
+            expect(chart.locator("[aria-live]")).to_contain_text("md-02.en")
             chart.press("c")
             expect(chart.locator("[aria-live]")).to_contain_text("cum avg")
             chart.press("c")
-            expect(chart.locator("[aria-live]")).to_contain_text("All data")
+            expect(chart.locator("[aria-live]")).to_contain_text("md-02.en")
 
             with page.expect_download() as download_info:
                 page.get_by_role("button", name="Download time chart as PNG").click()
@@ -353,5 +355,66 @@ def test_histogram_loads_without_series_endpoint():
             histogram.wait_for(timeout=10000)
             assert histogram.is_visible()
             browser.close()
+    finally:
+        _terminate_process(process)
+
+
+@pytest.mark.e2e
+def test_web_file_list_hides_and_separates_files(tmp_path):
+    """The file list leaves files out and can draw one line per file."""
+    import shutil
+
+    inputs = []
+    for name in ("md-01", "md-02", "md-03"):
+        source = PROJECT_ROOT / "tests" / "data" / f"{name}.en"
+        destination = tmp_path / source.name
+        shutil.copyfile(source, destination)
+        shutil.copyfile(source.with_suffix(".info"),
+                        destination.with_suffix(".info"))
+        inputs.append(destination)
+
+    port = _free_port()
+    process = subprocess.Popen(
+        [sys.executable, "-m", "PQEnalyzer", "web", "--no-open",
+         "--port", str(port), *(str(path) for path in inputs)],
+        cwd=PROJECT_ROOT,
+        env=_subprocess_environment(),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        _wait_for_status(port)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            page = browser.new_page(viewport={"width": 1280, "height": 800})
+            page.goto(f"http://127.0.0.1:{port}/")
+            page.get_by_role("button", name="TEMPERATURE K", exact=False).click()
+            caption = page.get_by_text("samples ·", exact=False)
+            expect(caption).to_contain_text("3 files")
+
+            files_button = page.get_by_role("button", name="Files: 3 shown")
+            files_button.click()
+            panel = page.get_by_role("dialog", name="Files")
+            panel.get_by_text("md-02.en").click()
+            expect(page.get_by_role("button", name="Files: 2 of 3 shown")).to_be_visible()
+            expect(caption).to_contain_text("2 files")
+
+            panel.get_by_text("Show files separately").click()
+            expect(caption).to_contain_text("shown separately")
+
+            panel.get_by_role("button", name="Hide all").click()
+            expect(page.get_by_text("All files are hidden.")).to_be_visible()
+            panel.get_by_role("button", name="Show all").click()
+            expect(caption).to_contain_text("3 files")
+
+            page.keyboard.press("Escape")
+            expect(panel).to_be_hidden()
+            page.reload()
+            expect(page.get_by_role("button", name="Files: 3 shown")).to_be_visible()
+            browser.close()
+        process.send_signal(signal.SIGINT)
+        _, stderr = process.communicate(timeout=5)
+        assert "Traceback" not in stderr
     finally:
         _terminate_process(process)
