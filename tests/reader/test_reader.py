@@ -254,3 +254,22 @@ def test_rewritten_file_is_read_again_in_full(tmp_path):
 
     assert reader.energies[0].data.shape[1] == 12
     assert reader.energies[0].data[0, 0] == float(rows[1].split()[0])
+
+
+@pytest.mark.parametrize("layout", ["middle", "end", "comment"])
+def test_blank_and_comment_lines_do_not_duplicate_rows(tmp_path, layout):
+    rows = _numbered_rows(20)
+    extra = {"middle": "\n", "end": "", "comment": "# restart\n"}[layout]
+    growing = tmp_path / "growing.en"
+    text = "".join(rows[:5]) + extra + "".join(rows[5:10])
+    growing.write_text(text + ("\n" if layout == "end" else ""))
+    shutil.copy("tests/data/md-03.info", tmp_path / "growing.info")
+    reader = Reader([str(growing)], MDEngineFormat.PQ)
+
+    with open(growing, "a", encoding="utf-8") as handle:
+        handle.write("".join(rows[10:12]))
+    reader.read_changed({growing.resolve()})
+
+    full = Reader([str(growing)], MDEngineFormat.PQ).energies[0]
+    np.testing.assert_array_equal(reader.energies[0].data, full.data)
+    assert reader.energies[0].data[0].tolist() == list(range(1, 13))
