@@ -3,30 +3,39 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
-- Desktop Auto-Refresh no longer stops silently when the file watcher logs an error.
-- Desktop Histogram keeps narrow peaks visible when a few extreme values stretch the range.
-- Desktop keeps your zoom and pan while Auto-Refresh adds data; Home returns to the full, growing view.
-- Desktop remembers your last **Join files** choice and which files you hid, across restarts.
-- Desktop checkboxes show a tick and menus an arrow on Linux Pythons whose Tk cannot load CustomTkinter's icon font (they showed "Z" and "Y").
-- The Desktop main window and file list now work with the keyboard: Tab, Space/Enter, and Up/Down.
-- Desktop plots open and redraw much faster for long runs; zooming in still shows every sample.
-- Desktop Auto-Refresh reads only new rows of PQ energy files, so long runs refresh quickly (was 1.4 s per update for 500,000 rows).
-- Desktop Histogram opens and refreshes in milliseconds for long runs or many joined files (was 5 s for 500,000 rows).
-- A Desktop file list hides or shows single input files in every plot.
-- Click a line in a Desktop plot to highlight it and see its file name and value.
-- Desktop plots and Live Monitor have a **Join files** checkbox that draws many restart files as one line.
-- Empty energy files from a job that has just started now open as "waiting for data" instead of stopping PQEnalyzer.
-- Desktop plots now say why an overlay is missing, and a running-average window longer than the data uses all samples instead of drawing nothing.
-- Closing a Desktop plot window now frees its memory. Before, each closed window with 60 files kept about 15 MB.
-- When a file cannot be opened at startup, PQEnalyzer now names that file.
-- Desktop Histogram windows no longer freeze on every refresh with many files; only changed files are recalculated.
-- Desktop Auto-Refresh keeps updating the other files when one file has a broken line, and names that file.
-- Statistics and the browser dataset now join separate time segments in time order, so `run-*.en` no longer mixes `run-10.en` before `run-2.en`.
-- Desktop plots now update when any loaded input changes, not just the last file.
-- Desktop statistics controls now name the plot they edit.
-- Clarify that the Desktop scale changes plot text and that the running average window counts samples.
+## [v0.14.0] - 2026-12-09
 
-- Hide or show the legend in Desktop plots and Live Monitor. Large legends start hidden and no longer squeeze the plot.
+### Many files and long runs
+
+Checked with 60 files and with one 500,000-row run.
+
+- **Join files** draws restart files as one line in time order. It starts checked for more than eight files that follow each other, and your last choice is remembered.
+- Click a line to highlight it and see its file name and value.
+- **Files: 60 shown** opens a list to hide or show single files in every plot. Hidden files are remembered.
+- Long runs are much faster: Histogram opens in milliseconds, plots draw only the points you can see, and Auto-Refresh reads only new rows (refresh 19 s -> 1.5 s for 500,000 rows).
+- Zoom and pan stay while Auto-Refresh adds data. Home returns to the full, growing view.
+- Hide or show the legend in Plot and Live Monitor. Large legends start hidden.
+- Statistics and the browser join separate time segments in time order, so `run-*.en` keeps `run-2.en` before `run-10.en`.
+
+### Live runs
+
+- Every changed file refreshes, not just the last one. A broken line in one file no longer stops the others, and the status names that file.
+- Empty files from a job that has just started open as "waiting for data".
+- Auto-Refresh no longer stops silently when the file watcher logs an error.
+
+### Clearer Desktop
+
+- The controls name the plot they edit, and a plot says why an overlay is missing.
+- A running-average window longer than the data uses all samples.
+- **Plot text size** and **Window length (samples)** say what they change.
+- Startup errors name the file that cannot be read.
+- The main window and the file list work with the keyboard: Tab, Space or Enter, and Up or Down.
+- Ticks and menu arrows show correctly on Linux Pythons whose Tk cannot load CustomTkinter's icon font (they showed "Z" and "Y").
+
+### Fixes
+
+- Closing a plot window frees its memory (about 15 MB per window with 60 files).
+- Histogram keeps narrow peaks visible next to a few extreme values.
 
 ## [v0.13.0] - 2026-12-04
 
