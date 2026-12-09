@@ -92,10 +92,18 @@ when Desktop last loaded a change, not when the simulation last ran. If a row
 is incomplete, that file keeps its last good data until the writer finishes
 the row. The other files keep updating, and the status names the file, for
 example **Could not read run-7.en · Showing its last good data**.
+Desktop reads only the rows added since the last update, so a long run stays
+quick to refresh. If a file gets shorter or is replaced, for example by a
+restart, Desktop reads it again from the start.
+
+Long lines are drawn with at most about 8,000 points that keep every peak and
+dip. When you zoom in with the toolbar, the visible part is drawn again from
+all samples, so no detail is lost.
 
 Desktop raw series and KDEs keep files separate; statistic overlays pool the
 files. With many files, an open Histogram recalculates only the KDEs of
-files that changed. **Difference (1 − 2)** subtracts file 2 from file 1 at matching time or
+files that changed. Long series use a binned KDE that matches the exact curve to
+within 0.1 % of its peak and opens in milliseconds instead of seconds. **Difference (1 − 2)** subtracts file 2 from file 1 at matching time or
 step values, with exactly two files and no interpolation.
 
 ## Browser
