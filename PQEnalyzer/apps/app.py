@@ -127,6 +127,10 @@ class App(ctk.CTk):
             self, self.__change_info_event)
         self.statistics_controls_view = StatisticsControlsView(
             self, self.__statistics_control_event)
+        for view in (self.sidebar_view, self.parameter_selector_view,
+                     self.statistics_controls_view, self.plot_controls_view):
+            if getattr(view, "frame", None) is not None:
+                view.frame.lift()
         if "preferences" in self.__dict__:
             self.__restore_preferences()
         if "auto_refresh" in self.__dict__:

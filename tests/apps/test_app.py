@@ -79,6 +79,9 @@ class FakeWidget:
     def grid(self, *args, **kwargs):
         self.grid_calls.append((args, kwargs))
 
+    def lower(self, *args):
+        pass
+
     def grid_rowconfigure(self, *args, **kwargs):
         self.configured_rows.append((args, kwargs))
 
