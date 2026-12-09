@@ -55,6 +55,11 @@ To add a mean line to just one window, click inside that plot. Check that
 check **Mean**. Other open plots stay unchanged. When the label says
 **Settings for the next plot**, your choices apply to the next plot you open.
 
+The main window and the file list work without a mouse. Press Tab to move
+from control to control, top to bottom; the focused control gets a dark
+outline or blue label. Press Space or Enter to check a box or press a button,
+and Up or Down to change **Parameter** or **Plot text size**.
+
 In Plot, Histogram, or Live Monitor, clear **Show legend** in the bottom toolbar
 to hide the labels without hiding the curves. Check it to bring the labels back.
 You can also press Tab to reach the checkbox and Space to switch it on or off.

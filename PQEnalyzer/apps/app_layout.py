@@ -18,6 +18,7 @@ from ..flat_mono import FLAT_MONO_CTK
 from ..preferences import PLOT_SCALE_LABELS, plot_scale_label
 from ..plots.features import STATISTIC_FEATURES, TIME_SERIES_FEATURES
 from .file_list import file_summary
+from .keyboard import make_keyboard_accessible
 
 
 ICON_PATH = Path(__file__).resolve().parents[1] / "icons" / "icon.png"
@@ -50,6 +51,14 @@ def style_flat_mono_widgets(widgets):
 
 
 def _style_flat_mono_widgets(widgets, primary_buttons=(), section_titles=()):
+    """Style widgets and make the interactive ones keyboard accessible."""
+    _apply_flat_mono_style(widgets, primary_buttons, section_titles)
+    for widget in widgets:
+        if widget is not None:
+            make_keyboard_accessible(widget)
+
+
+def _apply_flat_mono_style(widgets, primary_buttons=(), section_titles=()):
     """Apply square, hairline, mono styling.
 
     ``primary_buttons`` marks Carbon primary actions (accent fill);
@@ -310,6 +319,7 @@ class PlotControlsView:
             variable=self.plot_main_data,
             command=plot_options_callback,
         )
+        self.no_data_checkbox.lower(self.auto_refresh_checkbox)
         self.no_data_checkbox.grid(row=0,
                                    column=0,
                                    padx=(10, 10),
