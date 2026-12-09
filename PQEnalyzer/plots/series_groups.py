@@ -34,6 +34,20 @@ def default_joined(energies):
         energies)
 
 
+def initial_joined(app, energies):
+    """Use the last Join files choice, else join many consecutive files."""
+    choice = getattr(getattr(app, "preferences", None), "join_files", None)
+    return choice if choice is not None else default_joined(energies)
+
+
+def joined_changed(app, redraw, joined):
+    """Redraw one window and remember the choice for new windows."""
+    redraw()
+    remember = getattr(app, "remember_join_files", None)
+    if remember is not None:
+        remember(joined)
+
+
 def series_groups(filenames, energies, info_parameter, joined=False,
                   hidden=frozenset()):
     """Return the series to draw for one parameter, skipping hidden files."""
