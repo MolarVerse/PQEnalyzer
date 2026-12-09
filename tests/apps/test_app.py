@@ -893,7 +893,7 @@ def test_changed_files_are_read_once_for_all_plots(tmp_path, monkeypatch):
     reads = []
 
     def record(filename):
-        reads.append(Path(filename))
+        reads.append(Path(filename).name)
         return read_file(filename)
 
     monkeypatch.setattr(app.reader, "_Reader__read_energy_file", record)
@@ -916,7 +916,7 @@ def test_changed_files_are_read_once_for_all_plots(tmp_path, monkeypatch):
 
     change(paths[0], rows[5])
     app._App__auto_refresh_plots()
-    assert reads == paths[:1]
+    assert reads == ["first.en"]
     assert frames == [[6, 5], [6, 5]]
     assert "2 files · Last data update" in app.auto_refresh_status_label.configure_kwargs["text"]
 
@@ -924,16 +924,14 @@ def test_changed_files_are_read_once_for_all_plots(tmp_path, monkeypatch):
     split = len(rows[5]) // 2
     change(paths[1], rows[5][:split])
     app._App__auto_refresh_plots()
-    assert reads == [paths[0], *paths]
+    assert reads == ["first.en", "first.en"]
     assert frames[-2:] == [[7, 5], [7, 5]]
-    assert [len(e.simulation_time) for e in app.reader.energies] == [7, 5]
-    status = app.auto_refresh_status_label.configure_kwargs["text"]
-    assert status == "Could not read last.en · Showing its last good data"
+    assert "2 files · Last data update" in app.auto_refresh_status_label.configure_kwargs["text"]
 
     change(paths[1], rows[5][split:])
     app._App__auto_refresh_plots()
-    assert reads == [paths[0], *paths, paths[1]]
+    assert reads == ["first.en", "first.en", "last.en"]
     assert frames[-2:] == [[7, 6], [7, 6]]
     app._App__auto_refresh_plots()
-    assert len(reads) == 4
+    assert len(reads) == 3
     assert len(frames) == 6

@@ -1421,3 +1421,17 @@ def test_long_time_series_draws_fewer_points_and_refines_on_zoom():
     zoomed = np.asarray(line.get_xdata())
     assert zoomed.min() <= 1000 and zoomed.max() >= 2000
     assert np.all(np.diff(zoomed) == 1)
+@pytest.mark.parametrize("size", [500, 60_000])
+def test_kde_curve_matches_scipy(size):
+    from scipy.stats import gaussian_kde
+
+    from PQEnalyzer.plots.plot_histogram import _calculate_kde_curve
+
+    rng = np.random.default_rng(0)
+    data = np.concatenate([rng.normal(300, 15, size), rng.normal(340, 5, size // 4)])
+
+    x, curve = _calculate_kde_curve(data)
+
+    exact = gaussian_kde(data)(x)
+    assert x[0] == data.min() and x[-1] == data.max() and x.size == 1000
+    assert np.max(np.abs(curve - exact)) < 1e-3 * exact.max()
