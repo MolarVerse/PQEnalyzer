@@ -36,13 +36,8 @@ class AppendedRows:
         with open(path, "rb") as handle:
             content = handle.read()
         header = _header(content)
-        newlines = np.flatnonzero(np.frombuffer(content, dtype=np.uint8) == 10)
-        rows = header.count(b"\n") + int(energy.data.shape[1])
-        if rows == 0:
-            offset = len(header)
-        elif len(newlines) >= rows:
-            offset = int(newlines[rows - 1]) + 1
-        else:
+        offset = _end_of_rows(content, len(header), int(energy.data.shape[1]))
+        if offset is None:
             return
         stat = os.stat(path)
         self.states[path] = _FileState(
@@ -115,3 +110,20 @@ def _stamp(filename):
     except OSError:
         return None
     return stat.st_size, stat.st_mtime_ns
+
+
+def _end_of_rows(content, start, rows):
+    """Return the byte offset after the ``rows``-th data line, or ``None``."""
+    if rows == 0:
+        return start
+    position = start
+    found = 0
+    while found < rows:
+        end = content.find(b"\n", position)
+        if end < 0:
+            return None
+        line = content[position:end].strip()
+        if line and not line.startswith(b"#"):
+            found += 1
+        position = end + 1
+    return position
