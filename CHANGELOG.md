@@ -3,6 +3,7 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Desktop Auto-Refresh reads only new rows of PQ energy files, so long runs refresh quickly (was 1.4 s per update for 500,000 rows).
 - A Desktop file list hides or shows single input files in every plot.
 - Click a line in a Desktop plot to highlight it and see its file name and value.
 - Desktop plots and Live Monitor have a **Join files** checkbox that draws many restart files as one line.

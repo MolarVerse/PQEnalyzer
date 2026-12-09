@@ -1,6 +1,8 @@
 import os
 import shutil
 
+import numpy as np
+
 import pytest
 
 from PQAnalysis.traj import MDEngineFormat
@@ -133,17 +135,23 @@ class TestReader:
             Reader(list_filenames, MDEngineFormat.PQ)
 
     @pytest.mark.parametrize("example_dir", ["tests/data/"], indirect=False)
-    def test_read_last(self, example_dir):
-        list_filenames = [example_dir + "md-02.en", example_dir + "md-03.en"]
-
-        reader = Reader(list_filenames, MDEngineFormat.PQ)
-        energies = reader.energies
-        energy1, energy2 = energies
+    def test_read_last(self, example_dir, tmp_path):
+        last = tmp_path / "md-03.en"
+        shutil.copy(example_dir + "md-03.en", last)
+        shutil.copy(example_dir + "md-03.info", tmp_path / "md-03.info")
+        reader = Reader([example_dir + "md-02.en", str(last)],
+                        MDEngineFormat.PQ)
+        energy1, energy2 = reader.energies
 
         reader.read_last()
-        assert energies == reader.energies
-        assert energy1 == reader.energies[0]
-        assert energy2 != reader.energies[1]
+        assert reader.energies == [energy1, energy2]
+
+        row = last.read_text().splitlines()[-1]
+        with open(last, "a", encoding="utf-8") as handle:
+            handle.write(row + "\n")
+        reader.read_last()
+        assert reader.energies[0] is energy1
+        assert reader.energies[1].data.shape[1] == energy2.data.shape[1] + 1
 
     @pytest.mark.parametrize("example_dir", ["tests/data/"], indirect=False)
     def test_read_last_rejects_incompatible_refresh(self, tmp_path,
@@ -203,3 +211,46 @@ def test_empty_energy_file_waits_for_rows(tmp_path):
     assert reader.energies[1].temperature.size == 0
     assert list(reader.energies[1].info) == list(reader.energies[0].info)
     assert reader.energies[1].units == reader.energies[0].units
+
+
+def _numbered_rows(count):
+    from pathlib import Path
+
+    base = Path("tests/data/md-03.en").read_text().splitlines()
+    return [" ".join([str(index + 1), *base[index % len(base)].split()[1:]])
+            + "\n" for index in range(count)]
+
+
+@pytest.mark.parametrize("header", ["", "# timestep = 1000 fs\n"])
+def test_appended_rows_match_a_full_read(tmp_path, header):
+    rows = _numbered_rows(30)
+    growing = tmp_path / "growing.en"
+    growing.write_text(header + "".join(rows[:10]))
+    shutil.copy("tests/data/md-03.info", tmp_path / "growing.info")
+    reader = Reader([str(growing)], MDEngineFormat.PQ)
+
+    with open(growing, "a", encoding="utf-8") as handle:
+        handle.write("".join(rows[10:20]) + rows[20][:8])
+    reader.read_changed({growing.resolve()})
+    with open(growing, "a", encoding="utf-8") as handle:
+        handle.write(rows[20][8:])
+    reader.read_changed({growing.resolve()})
+
+    full = Reader([str(growing)], MDEngineFormat.PQ).energies[0]
+    assert reader.energies[0].data.shape[1] == 21
+    np.testing.assert_array_equal(reader.energies[0].data, full.data)
+    assert reader.energies[0].units == full.units
+
+
+def test_rewritten_file_is_read_again_in_full(tmp_path):
+    rows = _numbered_rows(30)
+    growing = tmp_path / "growing.en"
+    growing.write_text("".join(rows[:10]))
+    shutil.copy("tests/data/md-03.info", tmp_path / "growing.info")
+    reader = Reader([str(growing)], MDEngineFormat.PQ)
+
+    growing.write_text("".join(rows[1:13]))
+    reader.read_changed({growing.resolve()})
+
+    assert reader.energies[0].data.shape[1] == 12
+    assert reader.energies[0].data[0, 0] == float(rows[1].split()[0])

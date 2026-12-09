@@ -15,6 +15,7 @@ from PQAnalysis.io import EnergyFileReader, InfoFileReader
 from PQAnalysis.physical_data import Energy
 from PQAnalysis.traj import MDEngineFormat
 
+from .appended_rows import AppendedRows
 from .changed_files import refreshed_energies
 from .input_errors import read_input
 from .energy_header import EnergyHeaderError, has_pq_header, read_pq_header
@@ -74,6 +75,7 @@ class Reader:
         self.energies = []
         self.filenames = list(filenames)
         self.md_format = md_format
+        self.__appended_rows = AppendedRows()
         self.read()
 
     def read(self):
@@ -87,7 +89,7 @@ class Reader:
         self.__validate_filenames()
 
         energies = [
-            read_input(self.__read_energy_file, filename)
+            read_input(self.__load_energy_file, filename)
             for filename in self.filenames
         ]
 
@@ -97,8 +99,11 @@ class Reader:
 
     def read_changed(self, paths):
         """Replace readable changed inputs; return the ones that failed."""
+        current = dict(zip(self.filenames, self.energies))
         self.energies, failed = refreshed_energies(
-            self, paths, self.__read_energy_file,
+            self, paths,
+            lambda filename: self.__refresh_energy_file(
+                filename, current.get(filename)),
             self.__validate_energy_compatibility)
         return failed
 
@@ -112,12 +117,39 @@ class Reader:
 
         self.__validate_filenames()
 
-        refreshed_energy = self.__read_energy_file(self.filenames[-1])
+        refreshed_energy = self.__refresh_energy_file(
+            self.filenames[-1], self.energies[-1] if self.energies else None)
         refreshed_energies = [*self.energies]
         refreshed_energies[-1] = refreshed_energy
 
         self.__validate_energy_compatibility(refreshed_energies)
         self.energies[-1] = refreshed_energy
+
+    def __load_energy_file(self, filename):
+        """
+        Read a whole energy file and remember where its rows end.
+        """
+
+        energy = self.__read_energy_file(filename)
+        if self.md_format == MDEngineFormat.PQ:
+            info_filename = None
+            if not has_pq_header(filename):
+                info_filename = EnergyFileReader(
+                    filename, engine_format=self.md_format).info_filename
+            self.__appended_rows.remember(filename, energy, info_filename)
+        return energy
+
+    def __refresh_energy_file(self, filename, current):
+        """
+        Read only appended rows when possible, otherwise the whole file.
+        """
+
+        if current is not None and self.md_format == MDEngineFormat.PQ:
+            energy = self.__appended_rows.read(
+                filename, current, self.__read_energy_file)
+            if energy is not None:
+                return energy
+        return self.__load_energy_file(filename)
 
     def __read_energy_file(self, filename):
         """
