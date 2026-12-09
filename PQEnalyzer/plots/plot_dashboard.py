@@ -22,6 +22,7 @@ from .legend import LegendControl
 from .line_picker import LinePicker
 from .series_groups import default_joined, series_groups
 from .thinning import thin_lines
+from .view_keeper import ViewKeeper
 from .theme import (
     apply_figure_theme,
     apply_matplotlib_theme,
@@ -86,6 +87,7 @@ class PlotDashboard:
             if len(self.reader.filenames) > 1 else None)
         self.line_picker = LinePicker(
             self.figure, getattr(self.app, "appearance_mode", None))
+        self.view_keeper = ViewKeeper(self.figure)
         self._canvas_size = tuple(
             dimension * self.figure.dpi
             for dimension in self.figure.get_size_inches()
@@ -172,6 +174,7 @@ class PlotDashboard:
         Redraw all raw parameter panels.
         """
 
+        self.view_keeper.start()
         self.__reflow_axes()
         self._panel_scale = self.__panel_scale()
         requested_scale = getattr(self.app, "plot_scale", 1.0)
@@ -199,6 +202,8 @@ class PlotDashboard:
         self.__apply_shared_x_limits()
         for ax in self.axes[:len(self.parameters)]:
             thin_lines(ax)
+        self.view_keeper.finish({
+            parameter: ax for ax, parameter in self.axis_parameters.items()})
 
         for ax in self.axes[len(self.parameters):]:
             ax.set_visible(False)

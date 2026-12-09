@@ -17,6 +17,7 @@ from .line_picker import LinePicker
 from .options import PlotOptions
 from .series_groups import default_joined, series_groups
 from .thinning import thin_lines
+from .view_keeper import ViewKeeper
 from .theme import (
     apply_figure_theme,
     apply_matplotlib_theme,
@@ -93,6 +94,7 @@ class Plot(metaclass=ABCMeta):
             if len(self.reader.filenames) > 1 else None)
         self.line_picker = LinePicker(
             self.figure, getattr(self.app, "appearance_mode", None))
+        self.view_keeper = ViewKeeper(self.figure)
         self.ax = self.figure.add_subplot(111)
         self.apply_theme()
         self.figure.canvas.mpl_connect("button_press_event",
@@ -255,6 +257,7 @@ class Plot(metaclass=ABCMeta):
         self.get_app_parameters()
 
         # Clear the plot
+        self.view_keeper.start()
         self.ax.clear()
         self.apply_theme()
 
@@ -367,6 +370,7 @@ class Plot(metaclass=ABCMeta):
         self.legend_control.attach(self.ax.get_legend())
         self.apply_theme()
         self.__fit_layout()
+        self.view_keeper.finish({"main": self.ax})
 
         return None
 
