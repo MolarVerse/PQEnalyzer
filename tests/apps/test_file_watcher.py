@@ -185,3 +185,21 @@ def test_file_change_watcher_reports_failed_polling_fallback(
     assert watcher.observer is None
     assert watcher.mode is None
     assert "Auto-refresh unavailable" in caplog.text
+
+
+def test_watchdog_error_logs_do_not_raise(caplog):
+    import logging
+
+    import PQAnalysis  # noqa: F401  # installs the raising logger class
+    from PQEnalyzer.apps import file_watcher
+
+    file_watcher.use_plain_watchdog_loggers()
+    watchdog_loggers = [
+        existing for name, existing in logging.Logger.manager.loggerDict.items()
+        if name.startswith("watchdog") and isinstance(existing, logging.Logger)
+    ]
+    assert watchdog_loggers
+    for watchdog_logger in watchdog_loggers:
+        assert type(watchdog_logger) is logging.Logger
+        watchdog_logger.error("emitter stopped")
+    assert "emitter stopped" in caplog.text
