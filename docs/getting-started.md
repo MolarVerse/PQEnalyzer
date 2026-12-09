@@ -91,6 +91,10 @@ Desktop reads only the rows added since the last update, so a long run stays
 quick to refresh. If a file gets shorter or is replaced, for example by a
 restart, Desktop reads it again from the start.
 
+Long lines are drawn with at most about 8,000 points that keep every peak and
+dip. When you zoom in with the toolbar, the visible part is drawn again from
+all samples, so no detail is lost.
+
 Desktop raw series and KDEs keep files separate; statistic overlays pool the
 files. With many files, an open Histogram recalculates only the KDEs of
 files that changed. Long series use a binned KDE that matches the exact curve to

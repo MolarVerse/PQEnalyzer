@@ -21,6 +21,7 @@ from .join import JoinControl
 from .legend import LegendControl
 from .line_picker import LinePicker
 from .series_groups import default_joined, series_groups
+from .thinning import thin_lines
 from .theme import (
     apply_figure_theme,
     apply_matplotlib_theme,
@@ -196,6 +197,8 @@ class PlotDashboard:
             self.__style_axis(ax, parameter)
 
         self.__apply_shared_x_limits()
+        for ax in self.axes[:len(self.parameters)]:
+            thin_lines(ax)
 
         for ax in self.axes[len(self.parameters):]:
             ax.set_visible(False)

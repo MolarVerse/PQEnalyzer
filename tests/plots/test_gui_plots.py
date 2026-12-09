@@ -1390,6 +1390,37 @@ def test_hidden_files_leave_lines_and_statistics():
         "run-1.en", "run-2.en", "run-10.en"]
 
 
+def test_thinned_keeps_extremes_and_endpoints():
+    from PQEnalyzer.plots.thinning import MAX_BUCKETS, thinned
+
+    x = np.arange(100_000, dtype=float)
+    y = np.sin(x / 50.0)
+    y[12_345] = 9.0
+    y[67_890] = -9.0
+
+    tx, ty = thinned(x, y)
+
+    assert tx.size <= 2 * MAX_BUCKETS + 2
+    assert tx[0] == 0 and tx[-1] == 99_999
+    assert ty.max() == 9.0 and ty.min() == -9.0
+    assert np.all(np.diff(tx) > 0)
+
+
+def test_long_time_series_draws_fewer_points_and_refines_on_zoom():
+    values = np.sin(np.arange(50_000) / 30.0)
+    app = FakeApp([FakeEnergy(values)])
+    app.plot_main_data.set(False)
+    plot = PlotTime(app)
+    plot.info_parameter = "PARAMETER"
+
+    plot.plot_data()
+    line = plot.ax.lines[0]
+    assert len(line.get_xdata()) <= 8002
+
+    plot.ax.set_xlim(1000, 2000)
+    zoomed = np.asarray(line.get_xdata())
+    assert zoomed.min() <= 1000 and zoomed.max() >= 2000
+    assert np.all(np.diff(zoomed) == 1)
 @pytest.mark.parametrize("size", [500, 60_000])
 def test_kde_curve_matches_scipy(size):
     from scipy.stats import gaussian_kde

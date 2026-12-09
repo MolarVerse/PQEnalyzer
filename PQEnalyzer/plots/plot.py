@@ -16,6 +16,7 @@ from .legend import LegendControl
 from .line_picker import LinePicker
 from .options import PlotOptions
 from .series_groups import default_joined, series_groups
+from .thinning import thin_lines
 from .theme import (
     apply_figure_theme,
     apply_matplotlib_theme,
@@ -354,6 +355,7 @@ class Plot(metaclass=ABCMeta):
             self.main_data(self.info_parameter)
 
         self.statistics(self.info_parameter)
+        thin_lines(self.ax)
 
         self.labels(self.info_parameter)
         self.line_picker.arm()
