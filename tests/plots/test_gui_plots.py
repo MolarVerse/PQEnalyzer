@@ -1388,3 +1388,19 @@ def test_hidden_files_leave_lines_and_statistics():
     from PQEnalyzer.apps.file_list import natural_key
     assert sorted(["run-10.en", "run-2.en", "run-1.en"], key=natural_key) == [
         "run-1.en", "run-2.en", "run-10.en"]
+
+
+@pytest.mark.parametrize("size", [500, 60_000])
+def test_kde_curve_matches_scipy(size):
+    from scipy.stats import gaussian_kde
+
+    from PQEnalyzer.plots.plot_histogram import _calculate_kde_curve
+
+    rng = np.random.default_rng(0)
+    data = np.concatenate([rng.normal(300, 15, size), rng.normal(340, 5, size // 4)])
+
+    x, curve = _calculate_kde_curve(data)
+
+    exact = gaussian_kde(data)(x)
+    assert x[0] == data.min() and x[-1] == data.max() and x.size == 1000
+    assert np.max(np.abs(curve - exact)) < 1e-3 * exact.max()
