@@ -3,6 +3,7 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Desktop Histogram opens and refreshes in milliseconds for long runs or many joined files (was 5 s for 500,000 rows).
 - A Desktop file list hides or shows single input files in every plot.
 - Click a line in a Desktop plot to highlight it and see its file name and value.
 - Desktop plots and Live Monitor have a **Join files** checkbox that draws many restart files as one line.

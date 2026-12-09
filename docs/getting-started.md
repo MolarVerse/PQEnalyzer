@@ -90,7 +90,8 @@ example **Could not read run-7.en · Showing its last good data**.
 
 Desktop raw series and KDEs keep files separate; statistic overlays pool the
 files. With many files, an open Histogram recalculates only the KDEs of
-files that changed. **Difference (1 − 2)** subtracts file 2 from file 1 at matching time or
+files that changed. Long series use a binned KDE that matches the exact curve to
+within 0.1 % of its peak and opens in milliseconds instead of seconds. **Difference (1 − 2)** subtracts file 2 from file 1 at matching time or
 step values, with exactly two files and no interpolation.
 
 ## Browser
