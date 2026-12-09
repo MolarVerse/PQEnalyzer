@@ -112,7 +112,9 @@ Home button to see the whole run again; the view then follows new data.
 Desktop raw series and KDEs keep files separate; statistic overlays pool the
 files. With many files, an open Histogram recalculates only the KDEs of
 files that changed. Long series use a binned KDE that matches the exact curve to
-within 0.1 % of its peak and opens in milliseconds instead of seconds. **Difference (1 − 2)** subtracts file 2 from file 1 at matching time or
+within 0.1 % of its peak and opens in milliseconds instead of seconds. A few
+extreme values no longer hide a narrow peak: the curve is sampled finely
+enough to show it. **Difference (1 − 2)** subtracts file 2 from file 1 at matching time or
 step values, with exactly two files and no interpolation.
 
 ## Browser

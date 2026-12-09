@@ -4,6 +4,7 @@
 ## [Unreleased]
 
 - Desktop Auto-Refresh no longer stops silently when the file watcher logs an error.
+- Desktop Histogram keeps narrow peaks visible when a few extreme values stretch the range.
 - Desktop keeps your zoom and pan while Auto-Refresh adds data; Home returns to the full, growing view.
 - Desktop remembers your last **Join files** choice and which files you hid, across restarts.
 - Desktop checkboxes show a tick and menus an arrow on Linux Pythons whose Tk cannot load CustomTkinter's icon font (they showed "Z" and "Y").

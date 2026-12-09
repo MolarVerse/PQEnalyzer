@@ -1433,5 +1433,22 @@ def test_kde_curve_matches_scipy(size):
     x, curve = _calculate_kde_curve(data)
 
     exact = gaussian_kde(data)(x)
-    assert x[0] == data.min() and x[-1] == data.max() and x.size == 1000
+    assert x[0] == data.min() and x[-1] == data.max() and x.size >= 1000
     assert np.max(np.abs(curve - exact)) < 1e-3 * exact.max()
+
+
+def test_kde_keeps_narrow_peak_next_to_outliers():
+    from scipy.stats import gaussian_kde
+
+    from PQEnalyzer.plots.plot_histogram import _calculate_kde_curve
+
+    rng = np.random.default_rng(2)
+    data = np.r_[rng.normal(0, 1, 200_000), -1e5, 1e5]
+
+    x, curve = _calculate_kde_curve(data)
+
+    peak = gaussian_kde(data)(np.array([0.0]))[0]
+    assert abs(curve.max() - peak) < 1e-2 * peak
+    sample = np.linspace(0, x.size - 1, 400).astype(int)
+    exact = gaussian_kde(data)(x[sample])
+    assert np.max(np.abs(curve[sample] - exact)) < 1e-3 * peak

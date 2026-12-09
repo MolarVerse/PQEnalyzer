@@ -13,36 +13,46 @@ logger = get_logger(__name__)
 
 
 KDE_GRID_POINTS = 1000
-KDE_BINS = 4096
+KDE_MIN_POINTS = 4097
+KDE_MAX_POINTS = 2 ** 21
+KDE_POINTS_PER_BANDWIDTH = 8
 EXACT_KDE_LIMIT = 2000
+EXACT_KDE_MAX_POINTS = 20000
 
 
 def _calculate_kde_curve(data):
     """
-    Return a Gaussian KDE (Scott bandwidth) on 1000 points from min to max.
+    Return a Gaussian KDE (Scott bandwidth) sampled from min to max.
 
-    Large inputs are binned first, which matches SciPy to well under 0.1 %
-    of the peak at a small fraction of the cost.
+    The grid has at least 8 points per bandwidth, so narrow peaks are not
+    missed when outliers stretch the range. Large inputs are linearly binned
+    onto that grid and smoothed, which matches SciPy to well under 0.1 %.
     """
 
     data = np.asarray(data, dtype=float)
     data = data[np.isfinite(data)]
-    x = np.linspace(data.min(), data.max(), KDE_GRID_POINTS)
+    low, high = data.min(), data.max()
     bandwidth = data.std(ddof=1) * data.size ** (-1 / 5)
-    edges = np.linspace(data.min(), data.max(), KDE_BINS + 1)
-    step = edges[1] - edges[0]
-    if data.size <= EXACT_KDE_LIMIT or bandwidth < 2 * step:
+    wanted = int(np.ceil(KDE_POINTS_PER_BANDWIDTH * (high - low) / bandwidth)) + 1
+    if data.size <= EXACT_KDE_LIMIT or wanted > KDE_MAX_POINTS:
         from scipy.stats import gaussian_kde
 
+        x = np.linspace(low, high,
+                        min(max(KDE_GRID_POINTS, wanted), EXACT_KDE_MAX_POINTS))
         return x, gaussian_kde(data)(x)
 
-    counts, _ = np.histogram(data, edges)
+    points = max(KDE_MIN_POINTS, wanted)
+    grid = np.linspace(low, high, points)
+    step = grid[1] - grid[0]
+    position = (data - low) / step
+    index = np.minimum(position.astype(np.int64), points - 2)
+    weight = position - index
+    counts = (np.bincount(index, 1 - weight, points)
+              + np.bincount(index + 1, weight, points))
     half = int(np.ceil(5 * bandwidth / step))
     kernel = np.exp(-0.5 * (np.arange(-half, half + 1) * step / bandwidth) ** 2)
-    padded = np.convolve(counts, kernel, mode="full")[half:half + KDE_BINS]
-    density = padded / (data.size * bandwidth * np.sqrt(2 * np.pi))
-    centers = (edges[:-1] + edges[1:]) / 2
-    return x, np.interp(x, centers, density)
+    smoothed = np.convolve(counts, kernel, mode="full")[half:half + points]
+    return grid, smoothed / (data.size * bandwidth * np.sqrt(2 * np.pi))
 
 
 class PlotHistogram(Plot):
