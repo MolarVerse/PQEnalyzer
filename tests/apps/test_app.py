@@ -938,3 +938,25 @@ def test_changed_files_are_read_once_for_all_plots(tmp_path, monkeypatch):
     app._App__auto_refresh_plots()
     assert len(reads) == 3
     assert len(frames) == 6
+
+
+def test_missing_icon_font_switches_to_drawn_shapes(monkeypatch):
+    monkeypatch.setattr(app_layout.ctk.DrawEngine, "preferred_drawing_method",
+                        "font_shapes")
+    monkeypatch.setattr(app_layout.tkinter_font, "families",
+                        lambda root=None: ("DejaVu Sans",))
+
+    app_layout.use_drawn_shapes_without_icon_font(object())
+
+    assert app_layout.ctk.DrawEngine.preferred_drawing_method == "polygon_shapes"
+
+
+def test_available_icon_font_keeps_font_shapes(monkeypatch):
+    monkeypatch.setattr(app_layout.ctk.DrawEngine, "preferred_drawing_method",
+                        "font_shapes")
+    monkeypatch.setattr(app_layout.tkinter_font, "families",
+                        lambda root=None: ("CustomTkinter_shapes_font",))
+
+    app_layout.use_drawn_shapes_without_icon_font(object())
+
+    assert app_layout.ctk.DrawEngine.preferred_drawing_method == "font_shapes"
