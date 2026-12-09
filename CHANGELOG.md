@@ -3,6 +3,7 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Desktop remembers your last **Join files** choice and which files you hid, across restarts.
 - Desktop checkboxes show a tick and menus an arrow on Linux Pythons whose Tk cannot load CustomTkinter's icon font (they showed "Z" and "Y").
 - The Desktop main window and file list now work with the keyboard: Tab, Space/Enter, and Up/Down.
 - Desktop plots open and redraw much faster for long runs; zooming in still shows every sample.
