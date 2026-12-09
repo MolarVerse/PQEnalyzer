@@ -152,6 +152,24 @@ def _apply_flat_mono_style(widgets, primary_buttons=(), section_titles=()):
             continue
 
 
+def use_drawn_shapes_without_icon_font(app):
+    """
+    Draw ticks and arrows as shapes when Tk cannot use CustomTkinter's font.
+
+    Tk builds without Xft (for example uv's Python on Linux) otherwise show
+    the font's placeholder letters "Z" and "Y".
+    """
+
+    if ctk.DrawEngine.preferred_drawing_method != "font_shapes":
+        return
+    try:
+        families = tkinter_font.families(app)
+    except (AttributeError, tkinter.TclError):
+        return
+    if "CustomTkinter_shapes_font" not in families:
+        ctk.DrawEngine.preferred_drawing_method = "polygon_shapes"
+
+
 def configure_window(app):
     """
     Configure top-level window settings.
@@ -161,6 +179,7 @@ def configure_window(app):
     """
 
     app.title("PQEnalyzer - MolarVerse")
+    use_drawn_shapes_without_icon_font(app)
 
     image = Image.open(ICON_PATH)
     app.iconphoto(False, ImageTk.PhotoImage(image))

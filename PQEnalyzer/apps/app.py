@@ -4,6 +4,7 @@ Graphical CustomTkinter application coordinator.
 
 from datetime import datetime
 import math
+from pathlib import Path
 import signal
 
 import customtkinter as ctk
@@ -401,11 +402,46 @@ class App(ctk.CTk):
         """
 
         self.hidden_files = set(hidden)
+        self.__remember_hidden_files()
         button = self.__dict__.get("files_button")
         if button is not None:
             button.configure(text=file_summary(
                 len(self.reader.filenames), self.hidden_files))
         self.__redraw_plots()
+
+    def remember_join_files(self, joined):
+        """
+        Remember the last Join files choice for new windows.
+        """
+
+        if "preferences" in self.__dict__:
+            self.preferences.join_files = bool(joined)
+            self.__schedule_preferences_save()
+
+    def __remember_hidden_files(self):
+        """
+        Store hidden files by full path; keep those of other sessions.
+        """
+
+        if "preferences" not in self.__dict__:
+            return
+        loaded = [str(Path(name).resolve()) for name in self.reader.filenames]
+        hidden = [loaded[index] for index in sorted(self.hidden_files)]
+        others = [path for path in self.preferences.hidden_files
+                  if path not in loaded]
+        self.preferences.hidden_files = others + hidden
+        self.__schedule_preferences_save()
+
+    def __restore_hidden_files(self):
+        """
+        Hide files that were hidden the last time they were open.
+        """
+
+        remembered = set(self.preferences.hidden_files)
+        hidden = {index for index, name in enumerate(self.reader.filenames)
+                  if str(Path(name).resolve()) in remembered}
+        if hidden and len(hidden) < len(self.reader.filenames):
+            self.set_hidden_files(hidden)
 
     def open_file_list(self):
         """
@@ -536,6 +572,7 @@ class App(ctk.CTk):
 
             self.plot_scale_optionemenu.set(
                 plot_scale_label(self.plot_scale))
+            self.__restore_hidden_files()
         finally:
             self.__restoring_preferences = False
 

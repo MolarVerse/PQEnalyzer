@@ -55,6 +55,10 @@ To add a mean line to just one window, click inside that plot. Check that
 check **Mean**. Other open plots stay unchanged. When the label says
 **Settings for the next plot**, your choices apply to the next plot you open.
 
+On Linux, some Python builds (for example the ones `uv` installs) cannot load
+CustomTkinter's icon font. PQEnalyzer then draws ticks and menu arrows as
+shapes, so they look the same everywhere.
+
 The main window and the file list work without a mouse. Press Tab to move
 from control to control, top to bottom; the focused control gets a dark
 outline or blue label. Press Space or Enter to check a box or press a button,
@@ -69,7 +73,8 @@ choice when the data refreshes.
 To see many restart files as one run, check **Join files** in the same
 toolbar. For example, `pqenalyzer run-*.en` then draws one line, `60 files
 joined`, in time order instead of 60 lines. Clear it to see each file again.
-It starts checked when more than eight files follow each other in time;
+New windows use your last choice. Until you change it, it starts checked when
+more than eight files follow each other in time;
 overlapping files such as replicas start unjoined. Statistics always pool
 the files either way.
 
@@ -84,7 +89,8 @@ files you do not need. Every open plot updates at once, and the button then
 reads, for example, **Files: 5 of 60 shown**. Hidden files are left out of
 the lines, curves, and statistics until you show them again. **Show all**
 and **Hide all** change the whole list. With exactly two files shown,
-**Difference (1 − 2)** works even if you loaded more.
+**Difference (1 − 2)** works even if you loaded more. PQEnalyzer remembers hidden files by
+their full path, so they stay hidden the next time you open them.
 
 To compare two running jobs, run `pqenalyzer first.en second.en` on your desktop
 and leave **Auto-Refresh** checked. Either file can grow. **Last data update** shows
