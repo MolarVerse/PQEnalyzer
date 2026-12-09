@@ -3,6 +3,7 @@ File-change watcher used by the GUI auto-refresh flow.
 """
 
 import contextlib
+import logging
 from pathlib import Path
 from threading import Lock
 
@@ -19,6 +20,23 @@ except ImportError:  # pragma: no cover - dependency is installed at runtime
 
 
 logger = get_logger(__name__)
+
+
+def use_plain_watchdog_loggers():
+    """
+    Undo PQAnalysis' raising logger class for watchdog's loggers.
+
+    PQAnalysis sets a logger class whose ``error`` raises; a watchdog error
+    log would then kill the observer thread and stop Auto-Refresh.
+    """
+
+    for name, existing in list(logging.Logger.manager.loggerDict.items()):
+        if (name.startswith("watchdog") and isinstance(existing, logging.Logger)
+                and type(existing) is not logging.Logger):
+            existing.__class__ = logging.Logger
+
+
+use_plain_watchdog_loggers()
 
 
 class _InputFileEventHandler(FileSystemEventHandler):
@@ -61,6 +79,7 @@ class FileChangeWatcher:
             logger.warning("Auto-refresh unavailable: watchdog is not installed.")
             return False
 
+        use_plain_watchdog_loggers()
         handler = _InputFileEventHandler(self)
         directories = sorted({
             filename.parent for filename in self.filenames
