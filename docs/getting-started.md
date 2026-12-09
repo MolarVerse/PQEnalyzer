@@ -106,6 +106,9 @@ Long lines are drawn with at most about 8,000 points that keep every peak and
 dip. When you zoom in with the toolbar, the visible part is drawn again from
 all samples, so no detail is lost.
 
+Zoom and pan stay in place while Auto-Refresh adds data. Press the toolbar's
+Home button to see the whole run again; the view then follows new data.
+
 Desktop raw series and KDEs keep files separate; statistic overlays pool the
 files. With many files, an open Histogram recalculates only the KDEs of
 files that changed. Long series use a binned KDE that matches the exact curve to
