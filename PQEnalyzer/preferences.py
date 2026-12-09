@@ -36,6 +36,9 @@ DEFAULT_PLOT_SCALE = 1.0
 PLOT_SIZE_KEYS = {"single", "dashboard"}
 
 
+MAX_HIDDEN_FILES = 1000
+
+
 @dataclass
 class UserPreferences:
     """
@@ -47,6 +50,8 @@ class UserPreferences:
     selected_parameter: str | None = None
     auto_refresh: bool = True
     plot_options: dict = field(default_factory=dict)
+    join_files: bool | None = None
+    hidden_files: list[str] = field(default_factory=list)
 
     @classmethod
     def from_mapping(cls, values):
@@ -69,6 +74,16 @@ class UserPreferences:
         if not isinstance(plot_options, dict):
             plot_options = {}
 
+        join_files = values.get("join_files")
+        if not isinstance(join_files, bool):
+            join_files = None
+
+        hidden_files = values.get("hidden_files")
+        if not isinstance(hidden_files, list):
+            hidden_files = []
+        hidden_files = [path for path in hidden_files
+                        if isinstance(path, str) and path][-MAX_HIDDEN_FILES:]
+
         plot_sizes = {}
         stored_plot_sizes = values.get("plot_sizes")
         if isinstance(stored_plot_sizes, dict):
@@ -84,6 +99,8 @@ class UserPreferences:
             selected_parameter=selected_parameter,
             auto_refresh=auto_refresh,
             plot_options=plot_options,
+            join_files=join_files,
+            hidden_files=hidden_files,
         )
 
     def to_mapping(self):
@@ -101,6 +118,8 @@ class UserPreferences:
             "selected_parameter": self.selected_parameter,
             "auto_refresh": self.auto_refresh,
             "plot_options": self.plot_options,
+            "join_files": self.join_files,
+            "hidden_files": self.hidden_files[-MAX_HIDDEN_FILES:],
         }
 
 

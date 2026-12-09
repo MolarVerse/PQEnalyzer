@@ -45,6 +45,8 @@ def test_preferences_round_trip_valid_values():
             "mean": True,
             "window_size": "25",
         },
+        "join_files": None,
+        "hidden_files": [],
     }
 
 
@@ -235,3 +237,21 @@ def test_save_preferences_handles_unwritable_path(tmp_path, caplog):
 )
 def test_invalid_sizes_are_rejected(value):
     assert preferences._validated_size(value) is None
+
+
+def test_join_and_hidden_files_round_trip_and_validate():
+    from PQEnalyzer.preferences import MAX_HIDDEN_FILES, UserPreferences
+
+    stored = UserPreferences(join_files=False,
+                             hidden_files=["/runs/a.en", "/runs/b.en"])
+    restored = UserPreferences.from_mapping(stored.to_mapping())
+    assert restored.join_files is False
+    assert restored.hidden_files == ["/runs/a.en", "/runs/b.en"]
+
+    broken = UserPreferences.from_mapping(
+        {"join_files": "yes", "hidden_files": ["/ok.en", 3, ""]})
+    assert broken.join_files is None
+    assert broken.hidden_files == ["/ok.en"]
+
+    many = [f"/runs/{index}.en" for index in range(MAX_HIDDEN_FILES + 5)]
+    assert len(UserPreferences.from_mapping({"hidden_files": many}).hidden_files) == MAX_HIDDEN_FILES

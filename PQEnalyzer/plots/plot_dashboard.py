@@ -20,7 +20,7 @@ from .labels import parameter_label, unique_path_labels
 from .join import JoinControl
 from .legend import LegendControl
 from .line_picker import LinePicker
-from .series_groups import default_joined, series_groups
+from .series_groups import initial_joined, joined_changed, series_groups
 from .thinning import thin_lines
 from .theme import (
     apply_figure_theme,
@@ -81,8 +81,10 @@ class PlotDashboard:
         self.figure = plt.figure(figsize=figure_size)
         self.legend_control = LegendControl(self.figure)
         self.join_control = (
-            JoinControl(self.figure, default_joined(self.reader.energies),
-                        self.redraw)
+            JoinControl(
+                self.figure, initial_joined(self.app, self.reader.energies),
+                lambda: joined_changed(self.app, self.redraw,
+                                       self.join_control.joined))
             if len(self.reader.filenames) > 1 else None)
         self.line_picker = LinePicker(
             self.figure, getattr(self.app, "appearance_mode", None))

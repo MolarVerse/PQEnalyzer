@@ -3,6 +3,7 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Desktop remembers your last **Join files** choice and which files you hid, across restarts.
 - The Desktop main window and file list now work with the keyboard: Tab, Space/Enter, and Up/Down.
 - Desktop plots open and redraw much faster for long runs; zooming in still shows every sample.
 - Desktop Auto-Refresh reads only new rows of PQ energy files, so long runs refresh quickly (was 1.4 s per update for 500,000 rows).
