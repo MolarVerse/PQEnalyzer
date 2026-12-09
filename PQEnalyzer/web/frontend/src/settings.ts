@@ -10,6 +10,10 @@ export interface WebSettings {
   version: 1;
   overlays: Partial<OverlayFlags>;
   sortMode: string;
+  /** Paths of files left out of every chart. */
+  hiddenFiles: string[];
+  /** Draw one line per file instead of one combined line. */
+  splitFiles: boolean;
 }
 
 export const SETTINGS_KEY = "pqenalyzer.web.settings.v1";
@@ -24,6 +28,8 @@ export function defaultSettings(): WebSettings {
     version: 1,
     overlays: { mean: true },
     sortMode: "name",
+    hiddenFiles: [],
+    splitFiles: false,
   };
 }
 
@@ -92,6 +98,12 @@ export function loadSettings(storage?: StorageLike | null): WebSettings {
   if (record.sortMode === "name" || record.sortMode === "drift") {
     settings.sortMode = record.sortMode;
   }
+  if (Array.isArray(record.hiddenFiles)) {
+    settings.hiddenFiles = record.hiddenFiles
+      .filter((path): path is string => typeof path === "string" && path.length > 0)
+      .slice(-1000);
+  }
+  if (typeof record.splitFiles === "boolean") settings.splitFiles = record.splitFiles;
   return settings;
 }
 

@@ -7,13 +7,17 @@ import {
   type Command,
 } from "@molarverse/pq-design";
 import { useEffect, useMemo, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { Files, RotateCcw } from "lucide-react";
 import {
+  ALL_FILES,
   formatUnit,
+  type FileView,
   type OverlayFlags,
 } from "./api";
 import { AnalysisPicker, HistogramBlock, NO_OVERLAYS, OVERLAY_DEFS, toggleOverlay } from "./components/RailBlocks";
+import { FilesPanel } from "./components/FilesPanel";
 import { RunProgress } from "./components/RunProgress";
+import { excludedIndices, fileSummary } from "./fileView";
 import { ModeSeg } from "./components/Chrome";
 import { MODES, MODE_LABEL } from "./mode";
 import { useFocus } from "./hooks/useFocus";
@@ -46,27 +50,50 @@ export default function App() {
     stored.sortMode === "drift" ? "drift" : "name",
   );
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [filesOpen, setFilesOpen] = useState(false);
+  const [hiddenFiles, setHiddenFiles] = useState<Set<string>>(() => new Set(stored.hiddenFiles));
+  const [splitFiles, setSplitFiles] = useState(stored.splitFiles);
+  const [fileView, setFileView] = useState<FileView>(ALL_FILES);
   const [showKde, setShowKde] = useState(false);
   const [helpPage, setHelpPage] = useState<HelpPage | null>(null);
   const searchShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 
   const health = useHealthProbe(appApi("/api/status"), isAnalysisHealth);
-  const session = useSession();
+  const session = useSession(fileView);
   const { focus, mode, selectMode, focusParameter } = useFocus(session.parameters, !session.loading);
-  const paramData = useParameterData(focus, flags, windowSize, bins, mode, session.generation);
+  const paramData = useParameterData(focus, flags, windowSize, bins, mode, session.generation, fileView);
+
+  const loadedFiles = session.meta?.files;
+  useEffect(() => {
+    const exclude = excludedIndices(loadedFiles ?? [], hiddenFiles);
+    setFileView((current) =>
+      current.split === splitFiles && current.exclude.join(",") === exclude.join(",")
+        ? current : { exclude, split: splitFiles });
+  }, [loadedFiles, hiddenFiles, splitFiles]);
 
   useEffect(() => {
     setToolsOpen(false);
   }, [focus, mode]);
 
+  useEffect(() => {
+    if (toolsOpen) setFilesOpen(false);
+  }, [toolsOpen]);
+
   // Persist analysis choices and dashboard sort.
   useEffect(() => {
+    // Keep hidden files of other sessions; replace those of the loaded files.
+    const loaded = new Set((loadedFiles ?? []).map((file) => file.path));
     saveSettings(browserStorage(), {
       version: 1,
       overlays: flags,
       sortMode,
+      hiddenFiles: [
+        ...stored.hiddenFiles.filter((path) => !loaded.has(path)),
+        ...[...hiddenFiles].filter((path) => loaded.has(path)),
+      ],
+      splitFiles,
     });
-  }, [flags, sortMode]);
+  }, [flags, sortMode, hiddenFiles, splitFiles, loadedFiles, stored.hiddenFiles]);
 
   const error = session.error ?? paramData.error;
   const activeParam = session.parameters.find((param) => param.name === focus) ?? null;
@@ -101,6 +128,10 @@ export default function App() {
         setHelpPage("shortcuts");
         return;
       }
+      if (event.key === "Escape" && filesOpen) {
+        setFilesOpen(false);
+        return;
+      }
       if (event.key === "Escape" && toolsOpen) {
         setToolsOpen(false);
         return;
@@ -125,7 +156,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [focus, focusParameter, helpPage, paletteOpen, selectMode, toolsOpen]);
+  }, [filesOpen, focus, focusParameter, helpPage, paletteOpen, selectMode, toolsOpen]);
 
   /** Largest valid manual window in the combined sequence. */
   const maxWindow = useMemo(
@@ -181,7 +212,7 @@ export default function App() {
   );
 
   return (
-    <div className={`web-shell${toolsOpen && focus !== null ? " tools-open" : ""}`}>
+    <div className={`web-shell${(toolsOpen && focus !== null) || filesOpen ? " tools-open" : ""}`}>
       <AppHeader
           className="web-header"
           name="PQEnalyzer"
@@ -225,8 +256,25 @@ export default function App() {
       <div className="web-body">
         <div className="chart-toolbar pq-data-tools" role="group" aria-label="Chart controls">
           <ModeSeg mode={mode} onSelect={selectMode} />
-          <AutoRefreshButton active={session.autoRefresh}
-            onToggle={() => session.setAutoRefresh((value) => !value)} />
+          <div className="toolbar-end">
+            {session.fileCount > 1 && (
+              <button
+                type="button"
+                className="ghost-action files-action"
+                aria-expanded={filesOpen}
+                aria-controls="file-list"
+                onClick={() => {
+                  setToolsOpen(false);
+                  setFilesOpen((open) => !open);
+                }}
+              >
+                <Files size={14} aria-hidden="true" />
+                {fileSummary(session.fileCount, fileView.exclude.length)}
+              </button>
+            )}
+            <AutoRefreshButton active={session.autoRefresh}
+              onToggle={() => session.setAutoRefresh((value) => !value)} />
+          </div>
         </div>
         <RunProgress autoRefresh={session.autoRefresh} />
         <main className={`web-main${focus === null ? "" : " focused"}`}>
@@ -299,7 +347,18 @@ export default function App() {
         </main>
       </div>
 
-      {toolsOpen && focus !== null && (
+      {filesOpen && session.meta && (
+        <FilesPanel
+          files={session.meta.files}
+          hidden={hiddenFiles}
+          setHidden={setHiddenFiles}
+          split={splitFiles}
+          setSplit={setSplitFiles}
+          onClose={() => setFilesOpen(false)}
+        />
+      )}
+
+      {toolsOpen && !filesOpen && focus !== null && (
         <section
           id="chart-tools"
           className="tools-panel"

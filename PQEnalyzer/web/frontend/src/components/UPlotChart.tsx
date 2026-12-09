@@ -22,7 +22,7 @@ import { formatTick, formatValue } from "../api";
 import { pinchRange, type TimeRange } from "../scale";
 import { alignSeries } from "../chartData";
 import { inspectIndex } from "../chartNavigation";
-import { niceTicks, type LineDataset } from "../charts";
+import { niceTicks, segmentLabel, type LineDataset } from "../charts";
 import { useChartSize } from "../hooks/useChartSize";
 import { chartPNG } from "./chartExport";
 
@@ -387,7 +387,7 @@ export function UPlotChart({
             if (typeof value !== "number") return null;
             return {
               key: dataset.key,
-              label: dataset.label,
+              label: segmentLabel(dataset.segments, aligned.x[cursorIdx]) ?? dataset.label,
               color: dataset.color,
               time: aligned.x[cursorIdx],
               value,

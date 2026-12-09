@@ -141,6 +141,22 @@ Open **Analysis** to select a mean, average or autocorrelation.
 The MSER cut is a proposed transient boundary; summaries still use all data.
 [Method definitions](analysis.md).
 
+### Work with many files
+
+With several files, for example `pqenalyzer web run-*.en`, the series shows
+one combined line. Hover it to see which file a point comes from: the tooltip
+names it, for example `run-17.en 329.1`.
+
+Click **Files: 60 shown** above the chart to open the file list:
+
+- Clear a file to leave it out of the chart, histogram, statistics and
+  dashboard. The button then reads, for example, **Files: 3 of 60 shown**.
+- **Show all** and **Hide all** change the whole list.
+- **Show files separately** draws one line per file, which helps compare
+  replicas or spot one bad restart.
+
+The browser remembers hidden files and the separate view for these paths.
+
 ### 3. Inspect the distribution
 
 Choose **Histogram**. **Options** controls bins, reference lines and KDE.

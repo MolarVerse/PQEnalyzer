@@ -25,6 +25,11 @@ def _write_startup_banner(url, state):
     print_web_startup(url, sum(item["rows"] for item in files), len(files))
 
 
+def _excluded(text):
+    """Parse the hidden file indices of a request, e.g. ``"0,5,7"``."""
+    return frozenset(int(part) for part in text.split(",") if part.strip().isdigit())
+
+
 def create_app(filenames, input_format="auto", reader=None, run_progress=None):
     """
     Build the FastAPI application for already-validated input files.
@@ -118,9 +123,11 @@ def create_app(filenames, input_format="auto", reader=None, run_progress=None):
         return state.parameters()
 
     @application.get("/api/series")
-    def get_series(parameter: str, max_points: int = 4000):
+    def get_series(parameter: str, max_points: int = 4000, exclude: str = "",
+                   split: bool = False):
         try:
-            return state.series(parameter, max_points=max_points)
+            return state.series(parameter, max_points=max_points,
+                                exclude=_excluded(exclude), split=split)
         except ValueError as error:
             raise HTTPException(status_code=404, detail=str(error))
 
@@ -135,6 +142,7 @@ def create_app(filenames, input_format="auto", reader=None, run_progress=None):
         autocorrelation: bool = False,
         running_average: bool = False,
         window_size: str = "",
+        exclude: str = "",
     ):
         try:
             return state.overlays(parameter, {
@@ -145,27 +153,31 @@ def create_app(filenames, input_format="auto", reader=None, run_progress=None):
                 ),
                 "autocorrelation": autocorrelation,
                 "running_average": running_average,
-            }, window_size=window_size)
+            }, window_size=window_size, exclude=_excluded(exclude))
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error))
 
     @application.get("/api/histogram")
-    def get_histogram(parameter: str, bins: str = "auto"):
+    def get_histogram(parameter: str, bins: str = "auto", exclude: str = ""):
         try:
-            return state.histogram(parameter, bins=bins)
+            return state.histogram(parameter, bins=bins,
+                                   exclude=_excluded(exclude))
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error))
 
     @application.get("/api/summary")
-    def get_summary(parameter: str):
+    def get_summary(parameter: str, exclude: str = ""):
         try:
-            return state.summary(parameter)
+            return state.summary(parameter, exclude=_excluded(exclude))
         except ValueError as error:
             raise HTTPException(status_code=404, detail=str(error))
 
     @application.get("/api/summaries")
-    def get_summaries():
-        return state.summaries()
+    def get_summaries(exclude: str = ""):
+        try:
+            return state.summaries(exclude=_excluded(exclude))
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error))
 
     if STATIC_DIR.is_dir():
         application.mount(

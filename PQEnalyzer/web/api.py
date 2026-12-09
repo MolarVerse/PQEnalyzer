@@ -24,7 +24,9 @@ from ..energy_access import (
     concatenate_series,
     parameter_kind,
     parameter_unit_for_energies,
+    series,
     simulation_time,
+    time_ordered_segments,
 )
 from ..plots.features import (
     iter_histogram_guides,
@@ -86,7 +88,7 @@ class WebState:
         # first dashboard load never stampedes the thread pool.
         self._summaries_cache = {}
         self.snapshot = _snapshot_files(self.filenames)
-        self._summaries_cache[_snapshot_key(self.snapshot)] = (
+        self._summaries_cache[(_snapshot_key(self.snapshot), frozenset())] = (
             self._compute_summaries(list(reader.energies)))
         # Push staleness: lazy watcher thread plus one bounded queue per
         # SSE subscriber (slow clients drop beats; the next change
@@ -95,6 +97,16 @@ class WebState:
         self._subs_lock = threading.Lock()
         self._watcher_started = False
         self._closed = threading.Event()
+
+    def _visible_energies(self, exclude):
+        """
+        Return the energies of files the user has not hidden.
+        """
+        visible = [energy for index, energy in enumerate(self.reader.energies)
+                   if index not in exclude]
+        if not visible:
+            raise ValueError("All files are hidden.")
+        return visible
 
     def close(self):
         """Stop file watching and wake event streams before server shutdown."""
@@ -137,7 +149,8 @@ class WebState:
             self.snapshot = snapshot
             energies = list(self.reader.energies)
         self._summaries_cache = {
-            _snapshot_key(snapshot): self._compute_summaries(energies),
+            (_snapshot_key(snapshot), frozenset()):
+                self._compute_summaries(energies),
         }
         status = self.status()
         files = status["files"]
@@ -257,17 +270,29 @@ class WebState:
             })
         return {"parameters": items}
 
-    def series(self, parameter, max_points=MAX_POINTS):
+    def series(self, parameter, max_points=MAX_POINTS, exclude=frozenset(),
+               split=False):
         """
         Return one downsampled series across files in input order.
         """
         with self.lock:
-            energies = list(self.reader.energies)
+            energies = self._visible_energies(exclude)
         matching = _matching_indices(energies, parameter)
         if not matching:
             raise ValueError(
                 f"Parameter {parameter} is not present in any input file.")
         unit = parameter_unit_for_energies(energies, parameter)
+        header = {
+            "parameter": parameter,
+            "unit": unit,
+            "label": parameter_label(parameter, unit),
+            "source_count": len(matching),
+        }
+        if split:
+            return {**header, **self._split_series(energies, parameter,
+                                                   max_points)}
+        ordered = time_ordered_segments(
+            [energies[index] for index in matching])
         combined = concatenate_series(energies, parameter)
         raw_values = np.asarray(combined.values, dtype=float)
         raw_time, time_label, time_unit = _chart_axis(
@@ -276,12 +301,9 @@ class WebState:
         time, values = _downsample(
             raw_time, raw_values, max_points)
         return {
-            "parameter": parameter,
-            "unit": unit,
-            "label": parameter_label(parameter, unit),
+            **header,
             "time_label": time_label,
             "time_unit": time_unit,
-            "source_count": len(matching),
             "series": [{
                 "label": "All data",
                 "rows": int(raw_values.size),
@@ -290,15 +312,60 @@ class WebState:
                 "max": _finite_max(raw_values),
                 "time": _json_list(time),
                 "values": _json_list(values),
+                "segments": self._segments(ordered, raw_time),
             }],
         }
 
-    def overlays(self, parameter, flags, window_size=""):
+    def _label_of(self, energy):
+        """Return the display label of one loaded energy object."""
+        for label, candidate in zip(self.labels, self.reader.energies):
+            if candidate is energy:
+                return label
+        return ""
+
+    def _segments(self, ordered, raw_time):
+        """Return where each file starts on the plotted x axis."""
+        segments = []
+        offset = 0
+        for energy in ordered:
+            rows = len(simulation_time(energy))
+            if rows and offset < raw_time.size:
+                segments.append({"label": self._label_of(energy),
+                                 "start": float(raw_time[offset])})
+            offset += rows
+        return segments
+
+    def _split_series(self, energies, parameter, max_points):
+        """Return one downsampled series per visible file."""
+        matching = [energy for energy in energies if parameter in energy.info]
+        budget = max(200, int(max_points) // max(1, len(matching)))
+        items = []
+        time_label, time_unit = axis_label(matching[0]), _time_unit(matching)
+        for energy in matching:
+            values = np.asarray(series(energy, parameter).values, dtype=float)
+            raw_time, label, unit = _chart_axis(
+                simulation_time(energy), axis_label(energy), _time_unit([energy]))
+            if label == "Sample":
+                time_label, time_unit = label, unit
+            time, shown = _downsample(raw_time, values, budget)
+            items.append({
+                "label": self._label_of(energy),
+                "rows": int(values.size),
+                "downsampled": shown.size < values.size,
+                "min": _finite_min(values),
+                "max": _finite_max(values),
+                "time": _json_list(time),
+                "values": _json_list(shown),
+            })
+        return {"time_label": time_label, "time_unit": time_unit,
+                "series": items}
+
+    def overlays(self, parameter, flags, window_size="", exclude=frozenset()):
         """
         Return analysis curves for one sequence across all input files.
         """
         with self.lock:
-            energies = list(self.reader.energies)
+            energies = self._visible_energies(exclude)
         matching = [
             (index, energy) for index, energy in enumerate(energies)
             if parameter in energy.info
@@ -356,12 +423,13 @@ class WebState:
                     correlation, axis="lag")
         return {"parameter": parameter, "overlays": guides}
 
-    def histogram(self, parameter, bins=HISTOGRAM_BINS_DEFAULT):
+    def histogram(self, parameter, bins=HISTOGRAM_BINS_DEFAULT,
+                  exclude=frozenset()):
         """
         Return one histogram and KDE for all files combined.
         """
         with self.lock:
-            energies = list(self.reader.energies)
+            energies = self._visible_energies(exclude)
         matching = _matching_indices(energies, parameter)
         if not matching:
             raise ValueError(
@@ -405,7 +473,7 @@ class WebState:
             "kde": kde,
         }
 
-    def summaries(self):
+    def summaries(self, exclude=frozenset()):
         """
         Return compact stats plus sparkline values for every parameter.
 
@@ -415,14 +483,14 @@ class WebState:
         without a refresh, which clears the cache.
         """
         with self.lock:
-            energies = list(self.reader.energies)
-            cache_key = _snapshot_key(self.snapshot)
+            energies = self._visible_energies(exclude)
+            cache_key = (_snapshot_key(self.snapshot), frozenset(exclude))
             cached = self._summaries_cache.get(cache_key)
         if cached is not None:
             return cached
         payload = self._compute_summaries(energies)
         with self.lock:
-            if _snapshot_key(self.snapshot) == cache_key:
+            if _snapshot_key(self.snapshot) == cache_key[0]:
                 self._summaries_cache[cache_key] = payload
         return payload
 
@@ -474,12 +542,12 @@ class WebState:
             "kind": kind,
         }
 
-    def summary(self, parameter):
+    def summary(self, parameter, exclude=frozenset()):
         """
         Return statistics for all matching files as one dataset.
         """
         with self.lock:
-            energies = list(self.reader.energies)
+            energies = self._visible_energies(exclude)
         matching = _matching_indices(energies, parameter)
         if not matching:
             raise ValueError(

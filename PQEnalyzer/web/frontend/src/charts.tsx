@@ -51,6 +51,22 @@ export interface LineDataset {
   width: number;
   /** Mark the latest finite point (raw series, not derived overlays). */
   endpoint?: boolean;
+  /** Where each input file starts in a combined series (for the tooltip). */
+  segments?: { label: string; start: number }[];
+}
+
+/** Name the input file that contains x in a combined series. */
+export function segmentLabel(
+  segments: { label: string; start: number }[] | undefined,
+  x: number,
+): string | null {
+  if (!segments?.length) return null;
+  let found: string | null = null;
+  for (const segment of segments) {
+    if (segment.start > x) break;
+    found = segment.label;
+  }
+  return found;
 }
 
 export function niceTicks(min: number, max: number, count: number): number[] {
