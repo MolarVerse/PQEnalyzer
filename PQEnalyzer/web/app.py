@@ -100,9 +100,20 @@ def create_app(filenames, input_format="auto", reader=None, run_progress=None):
         return state.status()
 
     @application.post("/api/refresh")
-    def post_refresh():
+    def post_refresh(session: bool = False, exclude: str = ""):
         try:
-            return state.refresh()
+            status = state.refresh()
+            if session:
+                # One round trip for a live update instead of four in a row.
+                status["session"] = {
+                    "meta": state.meta(),
+                    "parameters": state.parameters()["parameters"],
+                    "summaries": state.summaries(
+                        exclude=_excluded(exclude))["summaries"],
+                }
+            return status
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error))
         except Exception as error:  # pylint: disable=broad-exception-caught
             event_logger.error("Refresh failed: %s", error)
             raise HTTPException(status_code=500, detail=str(error))

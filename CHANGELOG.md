@@ -3,6 +3,7 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Browser: a live update over a slow link needs 4 requests instead of 9 (about 1.6 s → 0.9 s at 300 ms per round trip), and the chart no longer disappears behind "Loading session…" while it updates.
 - Browser: requests after a pause of more than 5 seconds no longer wait one extra round trip: the server keeps idle connections open for 75 seconds.
 - Browser charts with a mean or average open one network round trip sooner.
 - The browser view (`pqenalyzer web`) loads much faster over slow links (mobile, Tailscale): responses are compressed (about 3× less data) and the browser keeps the app's files instead of asking again on every visit.
