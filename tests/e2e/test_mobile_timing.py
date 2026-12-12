@@ -79,12 +79,24 @@ def test_report_mobile_load_times(tmp_path):
                         "offline": False, "latency": latency,
                         "downloadThroughput": bits / 8, "uploadThroughput": bits / 16})
                     sizes = []
+                    log = []
+                    origin = [time.perf_counter()]
                     cdp.on("Network.loadingFinished",
                            lambda event: sizes.append(event["encodedDataLength"]))
+                    page.on("request", lambda request: log.append(
+                        f"{time.perf_counter() - origin[0]:6.2f} start {request.url.split('/', 3)[-1][:60]}"))
+                    page.on("requestfinished", lambda request: log.append(
+                        f"{time.perf_counter() - origin[0]:6.2f} done  {request.url.split('/', 3)[-1][:60]}"))
                     first = _visit(page, f"http://127.0.0.1:{port}/")
                     first_bytes, first_count = sum(sizes), len(sizes)
                     sizes.clear()
+                    if compressed and latency == 300:
+                        lines.extend(["-- first visit waterfall --", *log])
+                    log.clear()
+                    origin[0] = time.perf_counter()
                     repeat = _visit(page, f"http://127.0.0.1:{port}/")
+                    if compressed and latency == 300:
+                        lines.extend(["-- repeat visit waterfall --", *log])
                     browser.close()
                 label = "after " if compressed else "before"
                 lines.append(
