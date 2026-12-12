@@ -564,6 +564,19 @@ def test_status_and_refresh_roundtrip(client, terminal_log):
     ] == ["Refreshed 10 rows / 2 files."]
 
 
+def test_refresh_can_return_the_session_in_one_response(client):
+    """A live update needs one request: status, meta, parameters and summaries."""
+    fresh = client.post("/api/refresh?session=true&exclude=1").json()
+
+    assert fresh["stale"] is False
+    session = fresh["session"]
+    assert session["meta"] == client.get("/api/meta").json()
+    assert session["parameters"] == client.get("/api/parameters").json()["parameters"]
+    assert session["summaries"] == (
+        client.get("/api/summaries?exclude=1").json()["summaries"])
+    assert "session" not in client.post("/api/refresh").json()
+
+
 def test_run_progress_reads_current_snapshot(client, tmp_path):
     from fastapi.testclient import TestClient
 

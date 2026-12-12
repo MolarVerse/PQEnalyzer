@@ -204,13 +204,19 @@ export function fetchOverlays(
   return get(appApi(`/api/overlays?${query.toString()}`));
 }
 
-export async function postRefresh(): Promise<StatusResponse> {
-  const response = await fetch(appApi("/api/refresh"), {
+export interface RefreshResponse extends StatusResponse {
+  session?: { meta: Meta; parameters: Parameter[]; summaries: SummaryEntry[] };
+}
+
+/** Re-read the files; with a view, also return the fresh session in the same response. */
+export async function postRefresh(view?: FileView): Promise<RefreshResponse> {
+  const query = view ? `?session=true${fileViewQuery(view)}` : "";
+  const response = await fetch(appApi(`/api/refresh${query}`), {
     method: "POST",
     cache: "no-store",
   });
   if (!response.ok) throw new Error(`Refresh failed (${response.status})`);
-  return response.json() as Promise<StatusResponse>;
+  return response.json() as Promise<RefreshResponse>;
 }
 
 /** Compact value formatting without hiding scale. */

@@ -74,12 +74,23 @@ export function useSession(view: FileView = ALL_FILES) {
     return () => { active = false; };
   }, [excludeKey]);
 
+  // Charts stay mounted (and keep their zoom) while new data comes in.
   const refreshNow = useCallback(async () => {
-    const fresh = await postRefresh();
-    setMeta((current) =>
-      current ? { ...current, files: fresh.files, stale: fresh.stale } : current,
-    );
-    await loadSession();
+    try {
+      const fresh = await postRefresh(viewRef.current);
+      if (!fresh.session) {
+        await loadSession();
+        return;
+      }
+      setMeta(fresh.session.meta);
+      setParameters(fresh.session.parameters);
+      setSummaries(fresh.session.summaries);
+      setError(null);
+      setUpdatedAt(new Date().toLocaleTimeString());
+      setGeneration((value) => value + 1);
+    } catch {
+      /* transient failure: keep showing last good data */
+    }
   }, [loadSession]);
 
   // Push-driven freshness: on a stale event (or a reconnect, which may
@@ -98,8 +109,14 @@ export function useSession(view: FileView = ALL_FILES) {
     }
   }, [refreshNow]);
 
+  // A stale push already says the files changed: refresh straight away.
+  const onStale = useCallback(() => {
+    if (autoRefreshRef.current) void refreshNow();
+    else void syncFromStatus();
+  }, [refreshNow, syncFromStatus]);
+
   const connection = useLiveStatus({
-    onStale: () => void syncFromStatus(),
+    onStale,
     onReconnect: () => void syncFromStatus(),
   });
 
