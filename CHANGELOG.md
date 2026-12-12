@@ -3,6 +3,8 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- The browser view (`pqenalyzer web`) loads much faster over slow links (mobile, Tailscale): responses are compressed (about 3× less data) and the browser keeps the app's files instead of asking again on every visit.
+
 - Browser: the tooltip names the file of each point, a **Files** list hides single files, and **Show files separately** draws one line per file.
 
 ## [v0.14.0] - 2026-12-09

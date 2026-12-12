@@ -40,6 +40,7 @@ def create_app(filenames, input_format="auto", reader=None, run_progress=None):
 
     from ..readers import create_reader
     from .api import WebState
+    from .delivery import FastDelivery
 
     state = WebState(
         reader if reader is not None
@@ -53,6 +54,7 @@ def create_app(filenames, input_format="auto", reader=None, run_progress=None):
             state.close()
 
     application = FastAPI(title="PQEnalyzer Web", lifespan=lifespan)
+    application.add_middleware(FastDelivery)
     application.state.web_state = state
 
     @application.middleware("http")
