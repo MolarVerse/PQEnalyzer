@@ -70,10 +70,8 @@ export function useParameterData(
     let active = true;
     setOverlays([]);
     setOverlayError(null);
-    if (
-      !focus || mode !== "series" || series?.parameter !== focus ||
-      !Object.values(flags).some(Boolean)
-    ) {
+    // Load overlays together with the series: one round trip instead of two.
+    if (!focus || mode !== "series" || !Object.values(flags).some(Boolean)) {
       setOverlaysLoading(false);
       return () => { active = false; };
     }
@@ -92,7 +90,7 @@ export function useParameterData(
         }
       });
     return () => { active = false; };
-  }, [focus, mode, series?.parameter, flags, windowSize, generation, viewKey]);
+  }, [focus, mode, flags, windowSize, generation, viewKey]);
 
   useEffect(() => {
     let active = true;
