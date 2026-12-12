@@ -17,6 +17,8 @@ from .._terminal import event_logger, print_web_startup
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8766
+# Phones over a VPN pause often; reconnecting costs a full round trip.
+KEEP_ALIVE_SECONDS = 75
 
 
 def _write_startup_banner(url, state):
@@ -259,6 +261,7 @@ def serve(filenames, input_format="auto", host=DEFAULT_HOST, port=DEFAULT_PORT,
             reload=False,
             log_level=uvicorn_log_level,
             access_log=uvicorn_log_level == "debug",
+            timeout_keep_alive=KEEP_ALIVE_SECONDS,
         )
         StreamingServer(config).run(sockets=[listener])
 

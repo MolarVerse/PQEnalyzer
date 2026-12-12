@@ -269,6 +269,7 @@ def test_serve_opens_a_reachable_browser_url_after_startup(monkeypatch):
     thread = threading.Thread(target=run_serve, daemon=True)
     thread.start()
     server = servers.get(timeout=5)
+    assert server.config.timeout_keep_alive == web_app.KEEP_ALIVE_SECONDS
 
     try:
         opened_url = opened_urls.get(timeout=10)
