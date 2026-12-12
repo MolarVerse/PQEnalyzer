@@ -79,3 +79,9 @@ jobs:
         test -z "$(git ls-files --others --exclude-standard -- PQEnalyzer/web/static)"
         cmp PQEnalyzer/design/tokens.json PQEnalyzer/web/frontend/node_modules/@molarverse/pq-design/tokens.json
         cmp PQEnalyzer/_design_terminal.py PQEnalyzer/web/frontend/node_modules/@molarverse/pq-design/python/pq_terminal.py
+    - name: Upload the built bundle when it differs from the committed one
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: web-static
+        path: PQEnalyzer/PQEnalyzer/web/static
