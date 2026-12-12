@@ -30,8 +30,10 @@ def _check_delivery(client, api_path):
 
     assert packed.headers["content-encoding"] == "gzip"
     assert packed.headers["cache-control"] == "public, max-age=31536000, immutable"
-    assert int(packed.headers["content-length"]) * 2 < len(plain.content)
     assert packed.content == plain.content
+    with client.stream("GET", script, headers={"Accept-Encoding": "gzip"}) as raw:
+        sent = b"".join(raw.iter_raw())
+    assert len(sent) * 2 < len(plain.content)
     api = client.get(api_path, headers={"Accept-Encoding": "gzip"})
     assert "immutable" not in api.headers.get("cache-control", "")
 
