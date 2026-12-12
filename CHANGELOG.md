@@ -3,6 +3,7 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Browser: requests after a pause of more than 5 seconds no longer wait one extra round trip: the server keeps idle connections open for 75 seconds.
 - Browser charts with a mean or average open one network round trip sooner.
 - The browser view (`pqenalyzer web`) loads much faster over slow links (mobile, Tailscale): responses are compressed (about 3× less data) and the browser keeps the app's files instead of asking again on every visit.
 - Browser: the tooltip names the file of each point, a **Files** list hides single files, and **Show files separately** draws one line per file.
