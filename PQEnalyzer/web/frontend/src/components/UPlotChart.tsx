@@ -38,6 +38,26 @@ function withAlpha(hex: string, alpha: number): string {
   return `rgba(${(int >> 16) & 255},${(int >> 8) & 255},${int & 255},${alpha})`;
 }
 
+/** True when a series has only one finite value or one distinct x value. */
+function isSinglePoint(dataset: LineDataset): boolean {
+  let finiteValues = 0;
+  for (const value of dataset.values) {
+    if (typeof value === "number") {
+      finiteValues += 1;
+      if (finiteValues > 1) break;
+    }
+  }
+  if (finiteValues === 1) return true;
+  const times = new Set<number>();
+  for (const time of dataset.time) {
+    if (typeof time === "number") {
+      times.add(time);
+      if (times.size > 1) return false;
+    }
+  }
+  return times.size === 1;
+}
+
 export interface UPlotChartHandle {
   /** PNG data URL with plotted annotations and legend. */
   exportPNG: () => string | null;
@@ -98,9 +118,14 @@ export function UPlotChart({
   const { setElement: setWrapEl, size } = useChartSize(height);
   const [mountEl, setMountEl] = useState<HTMLDivElement | null>(null);
   const [plot, setPlot] = useState<uPlot | null>(null);
+  const [, setPlotTick] = useState(0);
   const [zoom, setZoom] = useState<TimeRange | null>(null);
   const [cursorIdx, setCursorIdx] = useState<number | null>(null);
   const [selecting, setSelecting] = useState(false);
+  const plotRef = useRef<uPlot | null>(null);
+  const lastDataRef = useRef<AlignedData | null>(null);
+  const lastHiddenRef = useRef(hidden);
+  const lastZoomRef = useRef<TimeRange | null>(zoom);
   const pinchRef = useRef<{
     startDist: number;
     center: number;
@@ -170,6 +195,38 @@ export function UPlotChart({
     [aligned],
   );
 
+  // Changes only when uPlot options or series structure change, not on data refreshes.
+  const structureKey = useMemo(
+    () =>
+      JSON.stringify([
+        dimmed,
+        timeLabel,
+        integerX,
+        datasets.map((dataset) => [
+          dataset.key,
+          dataset.color,
+          dataset.width,
+          dataset.dash ?? "",
+          isSinglePoint(dataset),
+        ]),
+      ]),
+    [datasets, dimmed, timeLabel, integerX],
+  );
+
+  const hasRange = xFull !== null && yRange !== null;
+  const dataRef = useRef(data);
+  dataRef.current = data;
+  const datasetsRef = useRef(datasets);
+  datasetsRef.current = datasets;
+  const hiddenRef = useRef(hidden);
+  hiddenRef.current = hidden;
+  const xFullRef = useRef(xFull);
+  xFullRef.current = xFull;
+  const yRangeRef = useRef(yRange);
+  yRangeRef.current = yRange;
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+
   const inspectableIndices = useMemo(
     () => aligned.x.flatMap((time, index) =>
       Number.isFinite(time) && datasets.some((dataset, datasetIndex) =>
@@ -203,9 +260,9 @@ export function UPlotChart({
   );
 
   useEffect(() => {
-    if (!mountEl || !xFull || !yRange || size.w <= 0) return;
-    // Creation always starts at the full range; the zoom effect below
-    // applies the React zoom state right after (datasets change = rebuild).
+    if (!mountEl || !hasRange || size.w <= 0) return;
+    const currentDatasets = datasetsRef.current;
+    const initialData = dataRef.current;
     const opts: uPlot.Options = {
       width: size.w,
       height: size.h,
@@ -219,14 +276,20 @@ export function UPlotChart({
       },
       select: { show: true, left: 0, top: 0, width: 0, height: 0 },
       scales: {
-        // Function range (not a static array): uPlot re-invokes range()
-        // on every setScale, and a static array would snap zooms back to
-        // the creation domain. Nulls fall back to the full domain.
+        // Function ranges so setScale and setData updates never snap back to creation bounds.
         x: {
           time: false,
-          range: (_u, min, max) => [min ?? xFull[0], max ?? xFull[1]],
+          range: (_u, min, max) => [
+            min ?? xFullRef.current?.[0] ?? 0,
+            max ?? xFullRef.current?.[1] ?? 1,
+          ],
         },
-        y: { range: [yRange[0], yRange[1]] },
+        y: {
+          range: (_u, min, max) => [
+            min ?? yRangeRef.current?.[0] ?? 0,
+            max ?? yRangeRef.current?.[1] ?? 1,
+          ],
+        },
       },
       axes: [
         {
@@ -263,7 +326,7 @@ export function UPlotChart({
       ],
       series: [
         {},
-        ...datasets.map((dataset) => {
+        ...currentDatasets.map((dataset) => {
           const isOverlay = dataset.key.startsWith("overlay-");
           return {
             label: dataset.label,
@@ -277,8 +340,7 @@ export function UPlotChart({
               : undefined,
             spanGaps: false,
             points: {
-              show: dataset.values.filter((value) => typeof value === "number").length === 1 ||
-                new Set(dataset.time.filter((time) => typeof time === "number")).size === 1,
+              show: isSinglePoint(dataset),
             },
           };
         }),
@@ -303,38 +365,65 @@ export function UPlotChart({
         }],
       },
     };
-    const next = new uPlot(opts, data, mountEl);
-    datasets.forEach((dataset, index) => {
-      if (hidden.has(dataset.key)) next.setSeries(index + 1, { show: false });
+    const next = new uPlot(opts, initialData, mountEl);
+    currentDatasets.forEach((dataset, index) => {
+      if (hiddenRef.current.has(dataset.key)) next.setSeries(index + 1, { show: false });
     });
+    const initialX = zoomRef.current ?? (xFullRef.current ? { t0: xFullRef.current[0], t1: xFullRef.current[1] } : null);
+    if (initialX) next.setScale("x", { min: initialX.t0, max: initialX.t1 });
+    if (yRangeRef.current) next.setScale("y", { min: yRangeRef.current[0], max: yRangeRef.current[1] });
+    plotRef.current = next;
+    lastDataRef.current = initialData;
     setPlot(next);
     return () => {
+      plotRef.current = null;
+      lastDataRef.current = null;
       setPlot(null);
       next.destroy();
     };
-    // datasets identity change = new parameter/refresh: rebuild (the
-    // [datasets] effect above has already cleared the zoom state).
-  }, [mountEl, size, data, yRange, dimmed, timeLabel, integerX, datasets]);
+  }, [mountEl, size.w, size.h, structureKey, hasRange]);
 
-  // Legend toggles ride setSeries (no rebuild, zoom preserved); y follows
-  // the visible data like the zoom effect below.
+  // Update data in place when structure is unchanged; keep zoomed scales untouched.
   useEffect(() => {
-    if (!plot) return;
-    datasets.forEach((dataset, index) => {
-      plot.setSeries(index + 1, { show: !hidden.has(dataset.key) });
+    const current = plotRef.current;
+    if (!current || lastDataRef.current === data) return;
+    lastDataRef.current = data;
+    current.setData(data, false);
+    if (!zoomRef.current) {
+      if (xFullRef.current) current.setScale("x", { min: xFullRef.current[0], max: xFullRef.current[1] });
+      if (yRangeRef.current) current.setScale("y", { min: yRangeRef.current[0], max: yRangeRef.current[1] });
+    }
+    setPlotTick((tick) => tick + 1);
+  }, [data]);
+
+  // Legend toggles ride setSeries (no rebuild, zoom preserved); y follows visible data.
+  useEffect(() => {
+    if (lastHiddenRef.current === hidden) return;
+    lastHiddenRef.current = hidden;
+    const current = plotRef.current;
+    if (!current) return;
+    datasetsRef.current.forEach((dataset, index) => {
+      current.setSeries(index + 1, { show: !hidden.has(dataset.key) });
     });
-  }, [plot, datasets, hidden]);
+    if (yRangeRef.current) {
+      current.setScale("y", { min: yRangeRef.current[0], max: yRangeRef.current[1] });
+    }
+    setPlotTick((tick) => tick + 1);
+  }, [hidden]);
 
   useEffect(() => {
-    if (!plot || !xFull) return;
-    const range = zoom ?? { t0: xFull[0], t1: xFull[1] };
-    plot.setScale("x", { min: range.t0, max: range.t1 });
-  }, [plot, zoom, xFull]);
-
-  useEffect(() => {
-    if (!plot || !yRange) return;
-    plot.setScale("y", { min: yRange[0], max: yRange[1] });
-  }, [plot, yRange]);
+    if (lastZoomRef.current === zoom) return;
+    lastZoomRef.current = zoom;
+    const current = plotRef.current;
+    if (!current) return;
+    if (zoom) {
+      current.setScale("x", { min: zoom.t0, max: zoom.t1 });
+    } else {
+      if (xFullRef.current) current.setScale("x", { min: xFullRef.current[0], max: xFullRef.current[1] });
+      if (yRangeRef.current) current.setScale("y", { min: yRangeRef.current[0], max: yRangeRef.current[1] });
+    }
+    setPlotTick((tick) => tick + 1);
+  }, [zoom]);
 
   /** Grafana-style quick ranges anchored on the longest visible series. */
   const presetRange = (points: number): TimeRange | null =>
