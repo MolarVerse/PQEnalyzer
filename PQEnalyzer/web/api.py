@@ -532,9 +532,8 @@ class WebState:
             spark = _json_list(spark)
             combined_stats = _stats_of_array(
                 finite, label="combined", rows=int(values.size))
+            # The dashboard shows no MSER/correlation numbers; /api/summary has them.
             kind = parameter_kind(name, finite)
-            if kind == "observable":
-                combined_stats["analysis"] = _analysis_of(values, time)
             hist = _mini_histogram(finite)
         except ValueError:
             combined_stats = None

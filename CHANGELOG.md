@@ -3,6 +3,7 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Browser: the dashboard no longer computes convergence estimates it never shows, so a refresh of a 200,000-row run takes 0.06 s instead of 0.19 s. The chart view still shows them.
 - Browser: refreshing a long run reads only the new rows (200,000 rows: 0.76 → 0.19 s per update), and a half-written last line no longer makes the refresh fail.
 - Browser: a live update over a slow link needs 4 requests instead of 9 (about 1.6 s → 0.9 s at 300 ms per round trip), and the chart no longer disappears behind "Loading session…" while it updates.
 - Browser: requests after a pause of more than 5 seconds no longer wait one extra round trip: the server keeps idle connections open for 75 seconds.

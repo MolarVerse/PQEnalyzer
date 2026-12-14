@@ -527,7 +527,7 @@ def test_summaries_cover_every_parameter(client):
     assert len(temperature["hist"]["edges"]) == 25
     assert len(temperature["hist"]["counts"]) == 24
     assert sum(temperature["hist"]["counts"]) == 10
-    assert "equilibrated" not in temperature["combined"]["analysis"]
+    assert "analysis" not in temperature["combined"]
 
 
 def test_kde_of_returns_count_scaled_curves():
