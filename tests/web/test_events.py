@@ -135,7 +135,6 @@ def test_only_one_push_per_transition(state, terminal_log):
 def test_next_write_notifies_after_incomplete_row(state, monkeypatch):
     """Keep good rows and notify again when an incomplete write is repaired."""
     from pathlib import Path
-    from PQAnalysis.io.exceptions import EnergyFileReaderError
 
     monkeypatch.setattr("PQEnalyzer.web.api.WATCH_INTERVAL", 0.02)
     web_state, watched = state
@@ -149,9 +148,7 @@ def test_next_write_notifies_after_incomplete_row(state, monkeypatch):
         with path.open("ab") as stream:
             stream.write(b"42")
         _next_stale(events, timeout=1)
-        with pytest.raises(EnergyFileReaderError):
-            web_state.refresh()
-        assert web_state.status()["files"][0]["rows"] == count
+        assert web_state.refresh()["files"][0]["rows"] == count
 
         path.write_bytes(original + row)
         _next_stale(events, timeout=1)
@@ -164,11 +161,31 @@ def test_next_write_notifies_after_incomplete_row(state, monkeypatch):
 def test_write_during_read_is_still_stale(state, monkeypatch):
     """Do not mark bytes appended after parsing as already read."""
     web_state, watched = state
-    read = web_state.reader.read
+    read_changed = web_state.reader.read_changed
 
-    def read_then_touch():
-        read()
+    def read_then_touch(paths):
+        failed = read_changed(paths)
         _touch(watched)
+        return failed
 
-    monkeypatch.setattr(web_state.reader, "read", read_then_touch)
+    _touch(watched)
+    monkeypatch.setattr(web_state.reader, "read_changed", read_then_touch)
     assert web_state.refresh()["stale"]
+
+
+def test_refresh_reads_only_new_rows(state, monkeypatch):
+    """A refresh appends new rows instead of parsing every file again."""
+    from pathlib import Path
+
+    web_state, watched = state
+    path = Path(watched)
+    count = web_state.status()["files"][0]["rows"]
+
+    def full_read():
+        raise AssertionError("refresh must not re-read whole files")
+
+    monkeypatch.setattr(web_state.reader, "read", full_read)
+    assert web_state.refresh()["files"][0]["rows"] == count
+    path.write_bytes(path.read_bytes() + path.read_bytes().splitlines(keepends=True)[-1])
+    assert web_state.refresh()["files"][0]["rows"] == count + 1
+    web_state.close()
