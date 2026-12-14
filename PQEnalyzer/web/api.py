@@ -141,11 +141,20 @@ class WebState:
 
     def refresh(self):
         """
-        Re-read all files and return the fresh status.
+        Re-read the files that changed and return the fresh status.
         """
         with self.lock:
             snapshot = _snapshot_files(self.filenames)
-            self.reader.read()
+            changed = [name for name in self.filenames
+                       if snapshot.get(name) != self.snapshot.get(name)]
+            read_changed = getattr(self.reader, "read_changed", None)
+            if read_changed is None:
+                self.reader.read()
+            elif changed:
+                # Readers append new rows instead of parsing whole files again.
+                failed = read_changed(changed)
+                if failed:
+                    raise next(iter(failed.values()))
             self.snapshot = snapshot
             energies = list(self.reader.energies)
         self._summaries_cache = {
