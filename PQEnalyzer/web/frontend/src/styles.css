@@ -5,13 +5,27 @@
  * corners, hairline dividers, no shadows, 11px minimum microcopy.
  */
 
+:root {
+  --chart-grid: var(--border);
+}
+
+:root[data-theme="dark"] {
+  --chart-grid: #2c333b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --chart-grid: #2c333b;
+  }
+}
+
 .web-shell {
   height: 100dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  /* One tone for the whole app, so the main column does not read as a separate window. */
-  background: var(--surface);
+  /* Page tone; header and cards sit on it as surfaces. */
+  background: var(--background);
 }
 
 /* ---- top bar ----------------------------------------------------------- */
@@ -59,7 +73,7 @@
   display: none;
 }
 
-/* Segmented view switch: selected segment is a dark fill. */
+/* Segmented view switch: selected segment is a neutral fill with an accent edge. */
 .seg {
   display: grid;
   grid-auto-flow: column;
@@ -70,6 +84,10 @@
 }
 
 .seg > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 32px;
   padding: 0 12px;
   border: 0;
@@ -93,6 +111,8 @@
 .seg > button.selected {
   color: var(--on-selected);
   background: var(--selected);
+  box-shadow: inset 0 -2px var(--accent);
+  font-weight: 600;
 }
 
 .seg > button:focus-visible {
@@ -126,9 +146,7 @@
   padding: 20px 20px 24px;
   display: flex;
   flex-direction: column;
-  border-left: 1px solid var(--border);
-  border-right: 1px solid var(--border);
-  background: var(--surface);
+  background: transparent;
 }
 
 .web-main > .setup-section {
@@ -162,7 +180,7 @@ button.pq-tag:focus-visible {
   display: inline-grid;
   place-items: center;
   padding: 0 4px;
-  color: var(--on-selected);
+  color: var(--on-accent);
   background: var(--accent);
   font-size: 0.72rem;
   font-style: normal;
@@ -391,7 +409,7 @@ button.pq-tag:focus-visible {
 }
 
 .chart-grid {
-  stroke: var(--border);
+  stroke: var(--chart-grid);
   stroke-width: 1;
 }
 
@@ -551,7 +569,7 @@ button.pq-tag:focus-visible {
 
 .ghost-action:hover {
   color: var(--accent-dark);
-  background: var(--surface-subtle);
+  background: var(--hover);
 }
 
 .ghost-action:focus-visible {
@@ -567,9 +585,7 @@ button.pq-tag:focus-visible {
   gap: 4px 0;
   margin: 0;
   padding: 8px 16px;
-  border: 1px solid var(--border);
-  border-top: 0;
-  background: var(--surface);
+  border-top: 1px solid var(--border);
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
@@ -593,18 +609,13 @@ button.pq-tag:focus-visible {
   font-style: normal;
 }
 
-/* The analysis headline stacks directly under the stat line. */
-.stat-line + .analysis-line {
-  border-top: 0;
-}
-
 .analysis-line {
   font-size: 0.82rem;
 }
 
 /* Diagnostic cards recede: compute metadata, never convergence evidence. */
-.spark-card.diagnostic {
-  background: var(--surface-subtle);
+.spark-card.diagnostic .spark-head strong {
+  color: var(--ink-soft);
 }
 
 .toggle-group {
@@ -637,7 +648,7 @@ button.pq-tag:focus-visible {
   align-content: stretch;
   gap: 1px;
   border: 1px solid var(--border);
-  background: var(--surface-subtle);
+  background: var(--border);
 }
 
 .spark-card {
@@ -656,7 +667,7 @@ button.pq-tag:focus-visible {
 }
 
 .spark-card:hover {
-  background: var(--surface-subtle);
+  background: linear-gradient(var(--hover), var(--hover)), var(--surface);
 }
 
 .spark-card:focus-visible {
@@ -828,7 +839,8 @@ button.pq-tag:focus-visible {
   }
 
   .tools-panel {
-    top: calc(var(--pq-mobile-header-height) + 58px);
+    /* Below the two head rows, so the view switch stays reachable. */
+    top: calc(var(--pq-mobile-header-height) + 118px);
     right: 0;
     bottom: 0;
     left: 0;
@@ -1059,8 +1071,10 @@ button.pq-tag:focus-visible {
 }
 
 .analysis-trigger[aria-expanded="true"] {
-  color: var(--surface);
+  color: var(--on-selected);
   background: var(--selected);
+  box-shadow: inset 0 -2px var(--accent);
+  font-weight: 600;
 }
 
 .analysis-picker {
@@ -1109,10 +1123,11 @@ button.pq-tag:focus-visible {
 }
 
 .analysis-option + .analysis-option { border-top: 0; }
-.analysis-option:hover:not(:disabled) { background: var(--surface-subtle); }
+.analysis-option:hover:not(:disabled) { background: var(--hover); }
 .analysis-option[aria-pressed="true"] {
-  border-color: var(--selected);
-  background: var(--surface-subtle);
+  color: var(--on-selected);
+  background: var(--selected);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .analysis-check {
@@ -1126,8 +1141,6 @@ button.pq-tag:focus-visible {
 
 .analysis-option[aria-pressed="true"] .analysis-check {
   color: var(--on-selected);
-  border-color: var(--selected);
-  background: var(--selected);
 }
 
 .analysis-option-label { font-size: 0.83rem; font-weight: 600; }
@@ -1162,7 +1175,9 @@ button.pq-tag:focus-visible {
 }
 
 
-.seg-icon { display: none; }
+.seg-icon {
+  display: inline-flex;
+}
 
 @media (max-width: 760px) {
   .web-header .pq-header-status .pq-tag-value {
@@ -1187,50 +1202,6 @@ button.pq-tag:focus-visible {
   flex: 1;
 }
 
-.chart-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: 12px;
-  border: 1px solid var(--border);
-  border-top: 0;
-}
-
-.chart-toolbar .seg {
-  border: 0;
-}
-
-.chart-toolbar .seg > button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font: inherit;
-}
-
-.chart-toolbar .seg > button + button {
-  border: 0;
-}
-
-.chart-toolbar .seg-icon {
-  display: inline-flex;
-}
-
-.chart-toolbar .seg > button.selected {
-  color: var(--ink);
-  background: var(--surface);
-  box-shadow: inset 0 -2px var(--accent);
-}
-
-@media (max-width: 760px) {
-  .chart-toolbar {
-    border-inline: 0;
-  }
-
-  .chart-toolbar .seg > button {
-    min-height: 44px;
-  }
-}
-
 .simulation-progress {
   display: flex;
   flex-wrap: wrap;
@@ -1252,13 +1223,72 @@ button.pq-tag:focus-visible {
 }
 .simulation-timing { flex-basis: 100%; }
 
-/* ---- files: show or hide single input files ------------------------------------ */
-
-.toolbar-end {
-  display: flex;
+/* View switch: sits in the head row of the content it changes. */
+.view-switch {
+  flex-shrink: 0;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
 }
+
+.view-switch .seg {
+  background: var(--surface);
+}
+
+/* Phones: title and icon actions on the first row, switch and panel trigger on the second. */
+@media (max-width: 760px) {
+  .title-row,
+  .dash-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px 4px;
+  }
+
+  .title-row > .ghost-action {
+    grid-area: 1 / 1;
+  }
+
+  .title-row .section-title {
+    grid-area: 1 / 2;
+  }
+
+  .title-row .title-actions {
+    display: contents;
+  }
+
+  .title-row .title-actions > .ghost-action {
+    grid-row: 1;
+    justify-content: center;
+    min-width: 44px;
+  }
+
+  .title-row .title-actions > .analysis-trigger {
+    grid-area: 2 / 3 / auto / -1;
+    justify-self: end;
+  }
+
+  .title-row .view-switch {
+    grid-area: 2 / 1 / auto / 3;
+    justify-self: start;
+  }
+
+  .dash-head .section-title {
+    grid-column: 1 / -1;
+  }
+
+  .dash-head .view-switch {
+    grid-column: 1 / 3;
+    justify-self: start;
+  }
+
+  .dash-head .dash-sort {
+    grid-column: 3 / -1;
+    justify-self: end;
+  }
+}
+
+/* ---- files: show or hide single input files ------------------------------------ */
 
 .file-list-actions {
   display: flex;

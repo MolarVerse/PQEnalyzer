@@ -37,6 +37,13 @@ function withAlpha(hex: string, alpha: number): string {
   return `rgba(${(int >> 16) & 255},${(int >> 8) & 255},${int & 255},${alpha})`;
 }
 
+/** Above this many points a raw trace overdraws into a band. */
+const DENSE_POINTS = 1500;
+
+function isDense(dataset: LineDataset): boolean {
+  return !dataset.key.startsWith("overlay-") && dataset.values.length > DENSE_POINTS;
+}
+
 /** True when a series has only one finite value or one distinct x value. */
 function isSinglePoint(dataset: LineDataset): boolean {
   let finiteValues = 0;
@@ -208,6 +215,7 @@ export function UPlotChart({
           dataset.width,
           dataset.dash ?? "",
           isSinglePoint(dataset),
+          isDense(dataset),
         ]),
       ]),
     [datasets, dimmed, timeLabel, integerX],
@@ -328,13 +336,16 @@ export function UPlotChart({
         {},
         ...currentDatasets.map((dataset) => {
           const isOverlay = dataset.key.startsWith("overlay-");
+          const dense = isDense(dataset);
           return {
             label: dataset.label,
             stroke:
               dimmed && !isOverlay
                 ? withAlpha(dataset.color, 0.75)
-                : dataset.color,
-            width: dataset.width,
+                : dense
+                  ? withAlpha(dataset.color, 0.85)
+                  : dataset.color,
+            width: dense ? 1 : dataset.width,
             dash: dataset.dash
               ? dataset.dash.split(" ").map(Number)
               : undefined,

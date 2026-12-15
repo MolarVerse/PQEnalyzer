@@ -34,20 +34,20 @@ export const LIGHT_CHART: ChartTheme = {
   },
 };
 
-// Carbon g100 data-visualization hues; overlays stay near-ink so they read as instruments.
+// Hues share one lightness on the dark surface; overlays stay near-ink so they read as instruments.
 export const DARK_CHART: ChartTheme = {
-  background: "#262626",
-  ink: "#f4f4f4",
-  inkSoft: "#c6c6c6",
-  muted: "#a8a8a8",
-  grid: "#393939",
-  tick: "#6f6f6f",
-  series: ["#4589ff", "#ee5396", "#08bdba", "#ff832b", "#a56eff", "#42be65", "#fa4d56", "#d2a106"],
+  background: "#20252b",
+  ink: "#eceff2",
+  inkSoft: "#c3cad2",
+  muted: "#98a2ad",
+  grid: "#2c333b",
+  tick: "#76828f",
+  series: ["#5b9bff", "#f06fa5", "#2cc5c0", "#ff9a4d", "#b08cff", "#4fc878", "#ff7279", "#d9b23a"],
   overlays: {
-    mean: { color: "#f4f4f4", dash: "6 4", width: 2 },
-    median: { color: "#be95ff", dash: "2 3", width: 2 },
-    cumulative_average: { color: "#78a9ff", dash: "8 4", width: 2 },
-    running_average: { color: "#f4f4f4", width: 2 },
+    mean: { color: "#eceff2", dash: "6 4", width: 2 },
+    median: { color: "#b08cff", dash: "2 3", width: 2 },
+    cumulative_average: { color: "#8fbaff", dash: "8 4", width: 2 },
+    running_average: { color: "#eceff2", width: 2 },
   },
 };
 

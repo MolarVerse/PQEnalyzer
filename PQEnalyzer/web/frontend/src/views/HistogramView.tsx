@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import {
   HistogramChart,
 } from "../charts";
@@ -11,6 +11,7 @@ export interface HistogramViewProps {
   focus: string;
   unit: string;
   onBack: () => void;
+  viewSwitch?: ReactNode;
   toolsOpen: boolean;
   onToggleTools: () => void;
   histogram: HistogramResponse | null;
@@ -30,6 +31,7 @@ export function HistogramView({
   showKde,
   flags,
   summary,
+  viewSwitch,
 }: HistogramViewProps) {
   const theme = useChartTheme();
   /** Guides enabled via flags (mean/median double as guide switches). */
@@ -55,7 +57,7 @@ export function HistogramView({
           <>
             <button
               type="button"
-              className="ghost-action"
+              className="ghost-action analysis-trigger"
               aria-expanded={toolsOpen}
               aria-controls="chart-tools"
               title="Histogram options (o)"
@@ -66,6 +68,7 @@ export function HistogramView({
           </>
         }
         onBack={onBack}
+        viewSwitch={viewSwitch}
       />
       <div className="chart-card chart-fill">
         {histogram ? (
@@ -79,6 +82,7 @@ export function HistogramView({
         ) : (
           <p className="output-empty">Computing histogram…</p>
         )}
+        {summary && <StatLine stats={summary.combined} unit={summary.unit} />}
       </div>
       {summary?.kind === "diagnostic" && (
         <p className="notice" role="note">
@@ -89,7 +93,6 @@ export function HistogramView({
           </span>
         </p>
       )}
-      {summary && <StatLine stats={summary.combined} unit={summary.unit} />}
     </section>
   );
 }

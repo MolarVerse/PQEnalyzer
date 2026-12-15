@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import {
   MiniHist,
   Sparkline,
@@ -33,8 +33,8 @@ export interface DashboardViewProps {
   mode: Mode;
   sortMode: SortMode;
   onSortMode: (next: SortMode) => void;
-  parameterNames: string[];
   onInspect: (name: string) => void;
+  viewSwitch?: ReactNode;
 }
 
 /** Dashboard scope: one card per parameter, click to inspect. */
@@ -44,18 +44,12 @@ export function DashboardView({
   mode,
   sortMode,
   onSortMode,
-  parameterNames,
   onInspect,
+  viewSwitch,
 }: DashboardViewProps) {
-  /** Stable series color per parameter (cards, histogram KDE). */
+  /** One accent for every card: hue carries meaning only inside a chart. */
   const theme = useChartTheme();
-  const colorFor = useMemo(() => {
-    const map = new Map<string, string>();
-    parameterNames.forEach((name, index) => {
-      map.set(name, theme.series[index % theme.series.length]);
-    });
-    return map;
-  }, [parameterNames, theme]);
+  const color = theme.series[0];
 
   // Diagnostics trail observables (name-sorted) and never drive
   // drift order: their drift says nothing about the system state.
@@ -86,6 +80,7 @@ export function DashboardView({
             {summaries.length} parameters · {fileCount} file{fileCount === 1 ? "" : "s"}
           </span>
         </h2>
+        {viewSwitch}
         <label className="dash-sort">
           Sort
           <select
@@ -102,8 +97,6 @@ export function DashboardView({
           <p className="output-empty">No parameters to summarise.</p>
         )}
         {sorted.map((entry) => {
-          const color =
-            colorFor.get(entry.name) ?? theme.series[0];
           const diagnostic = entry.kind === "diagnostic";
           return (
             <button
