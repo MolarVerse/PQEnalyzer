@@ -4,6 +4,7 @@
 ## [Unreleased]
 
 - Browser: dark mode. The view follows your system setting, and the header button picks System, Light or Dark; charts switch to dark colors too.
+
 ## [v0.15.0] - 2026-12-15
 
 ### Faster browser view
