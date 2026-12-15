@@ -236,7 +236,7 @@ export function SeriesView({
                 onToggle={toggleHidden}
               />
             )}
-            {flags.autocorrelation && overlaysLoading ? (
+            {flags.autocorrelation && overlaysLoading && datasets.length === 0 ? (
               <div className="chart-empty" role="status">Calculating…</div>
             ) : flags.autocorrelation && datasets.length === 0 ? (
               <div className="chart-empty" role="status">

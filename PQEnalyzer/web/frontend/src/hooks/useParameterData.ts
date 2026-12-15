@@ -37,9 +37,16 @@ export function useParameterData(
   const [seriesError, setSeriesError] = useState<string | null>(null);
   const [histogramError, setHistogramError] = useState<string | null>(null);
 
+  // Keep previous data across generation bumps; clear only on focus/view change.
+  useEffect(() => {
+    setSummary(null);
+    setSeries(null);
+    setOverlays([]);
+    setHistogram(null);
+  }, [focus, viewKey]);
+
   useEffect(() => {
     let active = true;
-    setSummary(null);
     setSummaryError(null);
     if (focus) {
       fetchSummary(focus, view)
@@ -53,7 +60,6 @@ export function useParameterData(
 
   useEffect(() => {
     let active = true;
-    setSeries(null);
     setSeriesError(null);
     if (!focus || mode !== "series") {
       return () => { active = false; };
@@ -68,10 +74,10 @@ export function useParameterData(
 
   useEffect(() => {
     let active = true;
-    setOverlays([]);
     setOverlayError(null);
     // Load overlays together with the series: one round trip instead of two.
     if (!focus || mode !== "series" || !Object.values(flags).some(Boolean)) {
+      setOverlays([]);
       setOverlaysLoading(false);
       return () => { active = false; };
     }
@@ -94,7 +100,6 @@ export function useParameterData(
 
   useEffect(() => {
     let active = true;
-    setHistogram(null);
     setHistogramError(null);
     if (focus && mode === "histogram") {
       fetchHistogram(focus, bins, view)
