@@ -1232,6 +1232,7 @@ button.pq-tag:focus-visible {
 }
 
 .view-switch .seg {
+  flex-shrink: 0;
   background: var(--surface);
 }
 
@@ -1271,6 +1272,21 @@ button.pq-tag:focus-visible {
   .title-row .view-switch {
     grid-area: 2 / 1 / auto / 3;
     justify-self: start;
+  }
+
+  /* With several files the Files button gets its own line below the switch. */
+  .view-switch {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .view-switch .files-action {
+    min-height: 44px;
+  }
+
+  .title-row .title-actions > .analysis-trigger,
+  .dash-head .dash-sort {
+    align-self: start;
   }
 
   .dash-head .section-title {
