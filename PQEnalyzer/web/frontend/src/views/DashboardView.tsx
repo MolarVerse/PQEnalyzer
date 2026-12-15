@@ -92,54 +92,57 @@ export function DashboardView({
           </select>
         </label>
       </div>
-      <div className="spark-grid">
-        {sorted.length === 0 && (
-          <p className="output-empty">No parameters to summarise.</p>
-        )}
-        {sorted.map((entry) => {
-          const diagnostic = entry.kind === "diagnostic";
-          return (
-            <button
-              key={entry.name}
-              type="button"
-              className={`spark-card${diagnostic ? " diagnostic" : ""}`}
-              title={
-                diagnostic
-                  ? "Diagnostic parameter (compute metadata) — no convergence analysis"
-                  : undefined
-              }
-              onClick={() => onInspect(entry.name)}
-            >
-              <span className="spark-head">
-                <strong>{entry.name}</strong>
-                <small>{formatUnit(entry.unit) || "n/a"}</small>
-              </span>
-              {mode === "histogram" && entry.hist ? (
-                <MiniHist
-                  edges={entry.hist.edges}
-                  counts={entry.hist.counts}
-                  color={color}
-                  guides={miniGuides(entry, theme)}
-                />
-              ) : (
-                <Sparkline values={entry.spark} color={color} />
-              )}
-              <span className="spark-foot">
-                <span>{formatValue(entry.combined.latest)}</span>
-                <small>
-                  {!diagnostic && (
-                    <>
-                      <DriftBadge drift={entry.combined.drift} /> ·{" "}
-                    </>
-                  )}
-                  mean {formatValue(entry.combined.mean)} ·{" "}
-                  {entry.combined.rows.toLocaleString()} rows
-                </small>
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      {sorted.length === 0 ? (
+        <p className="output-empty">
+          No parameters found. PQEnalyzer reads their names from the .info file next to each .en file.
+        </p>
+      ) : (
+        <div className="spark-grid">
+          {sorted.map((entry) => {
+            const diagnostic = entry.kind === "diagnostic";
+            return (
+              <button
+                key={entry.name}
+                type="button"
+                className={`spark-card${diagnostic ? " diagnostic" : ""}`}
+                title={
+                  diagnostic
+                    ? "Diagnostic parameter (compute metadata) — no convergence analysis"
+                    : undefined
+                }
+                onClick={() => onInspect(entry.name)}
+              >
+                <span className="spark-head">
+                  <strong>{entry.name}</strong>
+                  <small>{formatUnit(entry.unit) || "n/a"}</small>
+                </span>
+                {mode === "histogram" && entry.hist ? (
+                  <MiniHist
+                    edges={entry.hist.edges}
+                    counts={entry.hist.counts}
+                    color={color}
+                    guides={miniGuides(entry, theme)}
+                  />
+                ) : (
+                  <Sparkline values={entry.spark} color={color} />
+                )}
+                <span className="spark-foot">
+                  <span>{formatValue(entry.combined.latest)}</span>
+                  <small>
+                    {!diagnostic && (
+                      <>
+                        <DriftBadge drift={entry.combined.drift} /> ·{" "}
+                      </>
+                    )}
+                    mean {formatValue(entry.combined.mean)} ·{" "}
+                    {entry.combined.rows.toLocaleString()} rows
+                  </small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }
