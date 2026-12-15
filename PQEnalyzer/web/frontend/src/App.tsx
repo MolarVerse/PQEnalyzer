@@ -357,9 +357,6 @@ export default function App() {
             />
           )}
 
-          {!session.loading && !error && focus === null && session.parameters.length === 0 && (
-            <p className="output-empty">No plottable parameters in these files.</p>
-          )}
         </main>
       </div>
 
