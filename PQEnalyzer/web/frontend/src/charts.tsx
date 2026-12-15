@@ -158,7 +158,7 @@ export function MiniHist({
         width={Math.max(stepX - 1, 1)}
         height={barH}
         fill={color}
-        fillOpacity={0.75}
+        fillOpacity={0.7}
       />,
     );
   }
@@ -347,7 +347,20 @@ export function HistogramChart({
                 width={Math.max(binW - 1, 1)}
                 height={MARGIN.top + plotH - y(count)}
                 fill={fileColors[fileIndex % fileColors.length]}
-                fillOpacity={series.length > 1 ? 0.45 : 0.8}
+                fillOpacity={series.length > 1 ? 0.45 : 0.7}
+              />
+            ) : null,
+          ),
+        )}
+        {series.map((item, fileIndex) =>
+          item.counts.map((count, bin) =>
+            count > 0 ? (
+              <line
+                key={`top-${fileIndex}-${bin}`}
+                x1={x(edges[bin]) + 0.5}
+                y1={y(count) + 0.5}
+                x2={x(edges[bin]) + 0.5 + Math.max(binW - 1, 1)}
+                y2={y(count) + 0.5}
                 stroke={fileColors[fileIndex % fileColors.length]}
                 strokeWidth="1"
               />

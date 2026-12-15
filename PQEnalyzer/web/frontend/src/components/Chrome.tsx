@@ -30,10 +30,10 @@ export function ModeSeg({ mode, onSelect }: { mode: Mode; onSelect: (next: Mode)
           className={mode === key ? "selected" : ""}
           onClick={() => onSelect(key)}
         >
-          <span className="seg-label">{MODE_LABEL[key]}</span>
           <span className="seg-icon" aria-hidden="true">
-            {key === "series" ? <ChartLine size={16} /> : <ChartColumn size={16} />}
+            {key === "series" ? <ChartLine size={15} /> : <ChartColumn size={15} />}
           </span>
+          <span className="seg-label">{MODE_LABEL[key]}</span>
         </button>
       ))}
     </div>
@@ -42,11 +42,13 @@ export function ModeSeg({ mode, onSelect }: { mode: Mode; onSelect: (next: Mode)
 
 export function TitleRow({
   title,
+  viewSwitch,
   actions,
   onBack,
   className,
 }: {
   title: ReactNode;
+  viewSwitch?: ReactNode;
   actions: ReactNode;
   onBack: () => void;
   className?: string;
@@ -63,6 +65,7 @@ export function TitleRow({
         All
       </button>
       <h2 className="section-title">{title}</h2>
+      {viewSwitch}
       <div className="title-actions">{actions}</div>
     </div>
   );

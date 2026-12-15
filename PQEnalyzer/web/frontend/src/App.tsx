@@ -221,6 +221,27 @@ export default function App() {
     ({ label, path }) => path.split(/[\\/]/).at(-1) || label,
   );
 
+  const viewSwitch = (
+    <div className="view-switch">
+      <ModeSeg mode={mode} onSelect={selectMode} />
+      {session.fileCount > 1 && (
+        <button
+          type="button"
+          className="ghost-action files-action"
+          aria-expanded={filesOpen}
+          aria-controls="file-list"
+          onClick={() => {
+            setToolsOpen(false);
+            setFilesOpen((open) => !open);
+          }}
+        >
+          <Files size={14} aria-hidden="true" />
+          {fileSummary(session.fileCount, fileView.exclude.length)}
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <div className={`web-shell${(toolsOpen && focus !== null) || filesOpen ? " tools-open" : ""}`}>
       <AppHeader
@@ -229,6 +250,8 @@ export default function App() {
           context={currentFiles?.[0]}
           files={currentFiles}
           actions={<>
+            <AutoRefreshButton active={session.autoRefresh} label="Auto"
+              onToggle={() => session.setAutoRefresh((value) => !value)} />
             <HelpButton open={helpPage !== null} onClick={() => setHelpPage("help")} />
             <ThemeToggle />
           </>}
@@ -267,28 +290,6 @@ export default function App() {
         />
 
       <div className="web-body">
-        <div className="chart-toolbar pq-data-tools" role="group" aria-label="Chart controls">
-          <ModeSeg mode={mode} onSelect={selectMode} />
-          <div className="toolbar-end">
-            {session.fileCount > 1 && (
-              <button
-                type="button"
-                className="ghost-action files-action"
-                aria-expanded={filesOpen}
-                aria-controls="file-list"
-                onClick={() => {
-                  setToolsOpen(false);
-                  setFilesOpen((open) => !open);
-                }}
-              >
-                <Files size={14} aria-hidden="true" />
-                {fileSummary(session.fileCount, fileView.exclude.length)}
-              </button>
-            )}
-            <AutoRefreshButton active={session.autoRefresh}
-              onToggle={() => session.setAutoRefresh((value) => !value)} />
-          </div>
-        </div>
         <RunProgress autoRefresh={session.autoRefresh} />
         <main className={`web-main${focus === null ? "" : " focused"}`}>
           {session.loading && <p className="output-empty">Loading session…</p>}
@@ -303,6 +304,7 @@ export default function App() {
 
           {!session.loading && !error && focus && mode === "series" && (
             <SeriesView
+              viewSwitch={viewSwitch}
               focus={focus}
               unit={activeParam?.unit ?? ""}
               stale={session.meta?.stale ?? false}
@@ -324,6 +326,7 @@ export default function App() {
 
           {!session.loading && !error && focus && mode === "histogram" && (
             <HistogramView
+              viewSwitch={viewSwitch}
               focus={focus!}
               unit={activeParam?.unit ?? ""}
               onBack={() => focusParameter(null)}
@@ -344,12 +347,12 @@ export default function App() {
 
           {!session.loading && !error && focus === null && (
             <DashboardView
+              viewSwitch={viewSwitch}
               summaries={session.summaries}
               fileCount={session.fileCount}
               mode={mode}
               sortMode={sortMode}
               onSortMode={setSortMode}
-              parameterNames={session.parameters.map((param) => param.name)}
               onInspect={focusParameter}
             />
           )}

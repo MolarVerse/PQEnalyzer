@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Info } from "@molarverse/pq-design";
 import { Download, RefreshCw } from "lucide-react";
 import {
@@ -18,6 +18,7 @@ export interface SeriesViewProps {
   autoRefresh: boolean;
   onRefresh: () => void;
   onBack: () => void;
+  viewSwitch?: ReactNode;
   seriesLoading: boolean;
   series: SeriesResponse | null;
   overlays: OverlayItem[];
@@ -61,6 +62,7 @@ export function SeriesView({
   overlayError,
   toolsOpen,
   onToggleTools,
+  viewSwitch,
 }: SeriesViewProps) {
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const mainRef = useRef<UPlotChartHandle | null>(null);
@@ -196,12 +198,15 @@ export function SeriesView({
                 <b className="count-badge">{activeOverlayCount}</b>
               )}
             </button>
-            <button type="button" className="ghost-action refresh-action" aria-label="Refresh files" title="Refresh files" onClick={onRefresh}>
-              <RefreshCw size={14} aria-hidden="true" />
-            </button>
+            {!autoRefresh && (
+              <button type="button" className="ghost-action refresh-action" aria-label="Refresh files" title="Refresh files" onClick={onRefresh}>
+                <RefreshCw size={14} aria-hidden="true" />
+              </button>
+            )}
           </>
         }
         onBack={onBack}
+        viewSwitch={viewSwitch}
       />
       {stale && !autoRefresh && (
         <p className="notice info" role="alert">
@@ -256,6 +261,10 @@ export function SeriesView({
                 ref={mainRef}
               />
             )}
+            {!flags.autocorrelation && summary && <StatLine stats={summary.combined} unit={summary.unit} />}
+            {!flags.autocorrelation && summary && summary.kind !== "diagnostic" && (
+              <AnalysisLine stats={summary.combined} />
+            )}
           </div>
           {overlayError && (
             <p className="notice error" role="alert">
@@ -270,10 +279,6 @@ export function SeriesView({
                 it never proves equilibration.
               </span>
             </p>
-          )}
-          {!flags.autocorrelation && summary && <StatLine stats={summary.combined} unit={summary.unit} />}
-          {!flags.autocorrelation && summary && summary.kind !== "diagnostic" && (
-            <AnalysisLine stats={summary.combined} />
           )}
         </>
       )}

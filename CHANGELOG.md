@@ -3,6 +3,10 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Browser: new blue-gray dark theme, shared by all PQ apps.
+
+- Browser: Series and Histogram are a compact switch next to the chart, so the chart gets one more row. Auto-refresh is a labeled **Auto** toggle in the header.
+
 - Browser: the whole view uses one background tone, so the main area no longer looks like a separate window.
 
 - Browser: dark mode. The view follows your system setting, and the header button picks System, Light or Dark; charts switch to dark colors too.
