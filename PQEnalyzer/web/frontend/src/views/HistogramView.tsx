@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 import {
   HistogramChart,
-  SERIES_COLORS,
 } from "../charts";
 import { formatUnit, type HistogramResponse, type OverlayFlags, type SummaryResponse } from "../api";
 import { TitleRow } from "../components/Chrome";
 import { StatLine } from "../components/Stats";
+import { useChartTheme } from "../chartTheme";
 
 export interface HistogramViewProps {
   focus: string;
@@ -31,6 +31,7 @@ export function HistogramView({
   flags,
   summary,
 }: HistogramViewProps) {
+  const theme = useChartTheme();
   /** Guides enabled via flags (mean/median double as guide switches). */
   const visibleGuides = useMemo(() => {
     if (!histogram || (!flags.mean && !flags.median)) return [];
@@ -73,7 +74,7 @@ export function HistogramView({
             series={histogram.series}
             guides={visibleGuides}
             kde={showKde ? histogram.kde : []}
-            fileColors={SERIES_COLORS}
+            fileColors={theme.series}
           />
         ) : (
           <p className="output-empty">Computing histogram…</p>

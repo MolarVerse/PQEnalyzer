@@ -90,7 +90,7 @@
 }
 
 .seg > button.selected {
-  color: #fff;
+  color: var(--on-selected);
   background: var(--selected);
 }
 
@@ -161,7 +161,7 @@ button.pq-tag:focus-visible {
   display: inline-grid;
   place-items: center;
   padding: 0 4px;
-  color: #fff;
+  color: var(--on-selected);
   background: var(--accent);
   font-size: 0.72rem;
   font-style: normal;
@@ -1004,7 +1004,7 @@ button.pq-tag:focus-visible {
 }
 
 .uplot-wrap .u-select {
-  background: rgba(15, 98, 254, 0.08);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
   border: 1px solid var(--accent);
 }
 
@@ -1021,7 +1021,7 @@ button.pq-tag:focus-visible {
   height: 7px;
   margin: -3.5px 0 0 -3.5px;
   border-radius: 50%;
-  border: 1.5px solid #fff;
+  border: 1.5px solid var(--surface);
 }
 
 .uplot-hover-dot {
@@ -1124,7 +1124,7 @@ button.pq-tag:focus-visible {
 }
 
 .analysis-option[aria-pressed="true"] .analysis-check {
-  color: #fff;
+  color: var(--on-selected);
   border-color: var(--selected);
   background: var(--selected);
 }

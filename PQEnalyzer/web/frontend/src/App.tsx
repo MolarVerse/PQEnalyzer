@@ -1,5 +1,15 @@
 import { appApi } from "./runEmbed";
-import { AppHeader, AutoRefreshButton, HeaderStatus, HelpButton, HelpPanels, type HelpPage, SearchTrigger, useHealthProbe } from "@molarverse/pq-design";
+import {
+  AppHeader,
+  AutoRefreshButton,
+  HeaderStatus,
+  HelpButton,
+  HelpPanels,
+  type HelpPage,
+  SearchTrigger,
+  ThemeToggle,
+  useHealthProbe,
+} from "@molarverse/pq-design";
 /* PQEnalyzer Web shell. */
 
 import {
@@ -218,7 +228,10 @@ export default function App() {
           name="PQEnalyzer"
           context={currentFiles?.[0]}
           files={currentFiles}
-          actions={<HelpButton open={helpPage !== null} onClick={() => setHelpPage("help")} />}
+          actions={<>
+            <HelpButton open={helpPage !== null} onClick={() => setHelpPage("help")} />
+            <ThemeToggle />
+          </>}
           logo={appApi("/icon.png")}
           search={<SearchTrigger
             label="Search…"
