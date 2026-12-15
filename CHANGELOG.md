@@ -3,17 +3,13 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
-- Browser: on phones with several files, the Series/Histogram switch no longer gets squeezed; the Files button moves to its own line.
+## [v0.16.0] - 2026-12-15
 
-- Browser: files without parameter names show one clear hint (the names come from the .info file) instead of an empty grid.
-
-- Browser: new blue-gray dark theme, shared by all PQ apps.
-
+- Browser: dark mode. The view follows your system setting, and the header button picks System, Light or Dark; charts switch to dark colors too. The theme is a calm blue-gray shared by all PQ apps.
 - Browser: Series and Histogram are a compact switch next to the chart, so the chart gets one more row. Auto-refresh is a labeled **Auto** toggle in the header.
-
 - Browser: the whole view uses one background tone, so the main area no longer looks like a separate window.
-
-- Browser: dark mode. The view follows your system setting, and the header button picks System, Light or Dark; charts switch to dark colors too.
+- Browser: on phones with several files, the Series/Histogram switch stays whole; the Files button gets its own line.
+- Browser: files without parameter names show one clear hint about the .info file instead of an empty grid.
 
 ## [v0.15.0] - 2026-12-15
 
