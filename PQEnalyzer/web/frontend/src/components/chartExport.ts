@@ -1,5 +1,6 @@
 import uPlot from "uplot";
 import type { LineDataset } from "../charts";
+import type { ChartTheme } from "../chartTheme";
 
 interface Endpoint {
   t: number;
@@ -14,10 +15,12 @@ interface ExportOptions {
   markers: { value: number; label: string }[];
   endpoints: Endpoint[];
   caption?: string;
+  theme: ChartTheme;
 }
 
 /** Compose the plot canvas with the annotations shown in the browser. */
-export function chartPNG({ source, plot, visible, markers, endpoints, caption }: ExportOptions): string | null {
+/** The PNG matches the theme on screen, because the plot canvas is drawn in it. */
+export function chartPNG({ source, plot, visible, markers, endpoints, caption, theme }: ExportOptions): string | null {
   const ratio = source.width / plot.width;
   if (!Number.isFinite(ratio) || ratio <= 0) return null;
   const header = 10 + visible.length * 18;
@@ -28,7 +31,7 @@ export function chartPNG({ source, plot, visible, markers, endpoints, caption }:
   const ctx = output.getContext("2d");
   if (!ctx) return null;
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = theme.background;
   ctx.fillRect(0, 0, output.width, output.height);
   ctx.drawImage(source, 0, Math.round(header * ratio));
   ctx.scale(ratio, ratio);
@@ -43,7 +46,7 @@ export function chartPNG({ source, plot, visible, markers, endpoints, caption }:
     ctx.lineTo(34, y - 3);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#161616";
+    ctx.fillStyle = theme.ink;
     ctx.fillText(dataset.label, 42, y);
   });
 
@@ -55,7 +58,7 @@ export function chartPNG({ source, plot, visible, markers, endpoints, caption }:
   markers.forEach((marker, index) => {
     if (min == null || max == null || marker.value < min || marker.value > max) return;
     const x = left + plot.valToPos(marker.value, "x");
-    ctx.strokeStyle = "#8d8d8d";
+    ctx.strokeStyle = theme.tick;
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
@@ -64,9 +67,9 @@ export function chartPNG({ source, plot, visible, markers, endpoints, caption }:
     ctx.stroke();
     ctx.setLineDash([]);
     const labelY = top + 14 + (index % 2) * 14;
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = theme.background;
     ctx.fillRect(x + 3, labelY - 11, ctx.measureText(marker.label).width + 8, 15);
-    ctx.fillStyle = "#393939";
+    ctx.fillStyle = theme.inkSoft;
     ctx.fillText(marker.label, x + 7, labelY);
   });
   endpoints.forEach((point) => {
@@ -79,7 +82,7 @@ export function chartPNG({ source, plot, visible, markers, endpoints, caption }:
     ctx.fill();
   });
   if (caption) {
-    ctx.fillStyle = "#6f6f6f";
+    ctx.fillStyle = theme.muted;
     ctx.fillText(caption, 12, header + plot.height + 17);
   }
   try {

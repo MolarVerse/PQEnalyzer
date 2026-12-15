@@ -1,26 +1,26 @@
 import { useMemo } from "react";
 import {
   MiniHist,
-  SERIES_COLORS,
   Sparkline,
   type MiniGuide,
 } from "../charts";
 import { formatUnit, formatValue, type SummaryEntry } from "../api";
 import { DriftBadge } from "../components/Stats";
 import type { Mode } from "../mode";
+import { type ChartTheme, useChartTheme } from "../chartTheme";
 
 export type SortMode = "name" | "drift";
 
 /** Mean (solid) + median (dashed) guides for the histogram minis. */
-function miniGuides(entry: SummaryEntry): MiniGuide[] {
+function miniGuides(entry: SummaryEntry, theme: ChartTheme): MiniGuide[] {
   const guides: MiniGuide[] = [];
   if (typeof entry.combined.mean === "number") {
-    guides.push({ value: entry.combined.mean, color: "#161616" });
+    guides.push({ value: entry.combined.mean, color: theme.ink });
   }
   if (typeof entry.combined.median === "number") {
     guides.push({
       value: entry.combined.median,
-      color: "#8d8d8d",
+      color: theme.tick,
       dashed: true,
     });
   }
@@ -48,13 +48,14 @@ export function DashboardView({
   onInspect,
 }: DashboardViewProps) {
   /** Stable series color per parameter (cards, histogram KDE). */
+  const theme = useChartTheme();
   const colorFor = useMemo(() => {
     const map = new Map<string, string>();
     parameterNames.forEach((name, index) => {
-      map.set(name, SERIES_COLORS[index % SERIES_COLORS.length]);
+      map.set(name, theme.series[index % theme.series.length]);
     });
     return map;
-  }, [parameterNames]);
+  }, [parameterNames, theme]);
 
   // Diagnostics trail observables (name-sorted) and never drive
   // drift order: their drift says nothing about the system state.
@@ -102,7 +103,7 @@ export function DashboardView({
         )}
         {sorted.map((entry) => {
           const color =
-            colorFor.get(entry.name) ?? SERIES_COLORS[0];
+            colorFor.get(entry.name) ?? theme.series[0];
           const diagnostic = entry.kind === "diagnostic";
           return (
             <button
@@ -125,7 +126,7 @@ export function DashboardView({
                   edges={entry.hist.edges}
                   counts={entry.hist.counts}
                   color={color}
-                  guides={miniGuides(entry)}
+                  guides={miniGuides(entry, theme)}
                 />
               ) : (
                 <Sparkline values={entry.spark} color={color} />

@@ -7,6 +7,7 @@ import type { OverlayFlags, OverlayItem, SeriesResponse } from "../api";
 
 vi.mock("@molarverse/pq-design", () => ({
   Info: () => null,
+  useResolvedScheme: () => "light",
 }));
 
 vi.mock("../components/UPlotChart", () => ({

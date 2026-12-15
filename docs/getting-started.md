@@ -173,6 +173,13 @@ Choose **Histogram**. **Options** controls bins, reference lines and KDE.
 | Download icon (Series) | Save the chart as PNG |
 | `?` | Show all shortcuts |
 
+### Light and dark
+
+The browser view follows your system setting. Press the theme button in the
+header (monitor, sun or moon icon) to choose **System**, **Light** or **Dark**.
+The choice is saved in this browser. A downloaded chart PNG uses the theme you
+see on screen.
+
 ## Install and open
 
 Python 3.10+. In a new environment:

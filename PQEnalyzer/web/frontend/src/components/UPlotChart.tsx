@@ -25,10 +25,9 @@ import { inspectIndex } from "../chartNavigation";
 import { niceTicks, segmentLabel, type LineDataset } from "../charts";
 import { useChartSize } from "../hooks/useChartSize";
 import { chartPNG } from "./chartExport";
+import { useChartTheme } from "../chartTheme";
 
 const MONO_FONT = '11px "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace';
-const GRID = "#e0e0e0";
-const TICK_INK = "#393939";
 
 /** Hex #rrggbb with an alpha channel (raw series recede under overlays). */
 function withAlpha(hex: string, alpha: number): string {
@@ -115,6 +114,7 @@ export function UPlotChart({
   hideFooter = false,
   ref,
 }: UPlotChartProps) {
+  const theme = useChartTheme();
   const { setElement: setWrapEl, size } = useChartSize(height);
   const [mountEl, setMountEl] = useState<HTMLDivElement | null>(null);
   const [plot, setPlot] = useState<uPlot | null>(null);
@@ -253,10 +253,10 @@ export function UPlotChart({
             return null;
           })
           .filter((point) => point !== null);
-        return chartPNG({ source: canvas, plot, visible, markers, endpoints, caption });
+        return chartPNG({ source: canvas, plot, visible, markers, endpoints, caption, theme });
       },
     }),
-    [mountEl, plot, visible, markers, caption],
+    [mountEl, plot, visible, markers, caption, theme],
   );
 
   useEffect(() => {
@@ -293,9 +293,9 @@ export function UPlotChart({
       },
       axes: [
         {
-          stroke: TICK_INK,
+          stroke: theme.inkSoft,
           grid: { show: false },
-          ticks: { show: true, size: 5, width: 1, stroke: "#8d8d8d" },
+          ticks: { show: true, size: 5, width: 1, stroke: theme.tick },
           font: MONO_FONT,
           splits: integerX ? (_u, _axis, min, max, foundIncr) => {
             const step = Math.max(1, Math.ceil(foundIncr || (max - min) / 8));
@@ -313,9 +313,9 @@ export function UPlotChart({
           labelFont: MONO_FONT,
         },
         {
-          stroke: TICK_INK,
-          grid: { show: true, stroke: GRID, width: 1 },
-          ticks: { show: true, size: 5, width: 1, stroke: "#8d8d8d" },
+          stroke: theme.inkSoft,
+          grid: { show: true, stroke: theme.grid, width: 1 },
+          ticks: { show: true, size: 5, width: 1, stroke: theme.tick },
           font: MONO_FONT,
           size: 58,
           splits: (_u, _axis, min, max) => niceTicks(
@@ -381,7 +381,7 @@ export function UPlotChart({
       setPlot(null);
       next.destroy();
     };
-  }, [mountEl, size.w, size.h, structureKey, hasRange]);
+  }, [mountEl, size.w, size.h, structureKey, hasRange, theme]);
 
   // Update data in place when structure is unchanged; keep zoomed scales untouched.
   useEffect(() => {

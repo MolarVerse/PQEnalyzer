@@ -9,37 +9,7 @@ import { formatTick, formatValue } from "./api";
 import { inspectIndex } from "./chartNavigation";
 import { useChartSize } from "./hooks/useChartSize";
 
-/**
- * Line hues for combined data and distribution guides.
- */
-export const SERIES_COLORS = [
-  "#0f62fe",
-  "#d12771",
-  "#007d79",
-  "#ba4e00",
-  "#6929c4",
-  "#198038",
-  "#da1e28",
-  "#8e6a00",
-];
-
-export interface OverlayStyle {
-  color: string;
-  dash?: string;
-  width: number;
-}
-
-/**
- * Derived overlays read as instruments, not data: near-ink strokes wide
- * enough to survive under vivid files. Dash patterns (never hue alone)
- * tell them apart; the data hue stays distinct from these near-blacks.
- */
-export const OVERLAY_STYLES: Record<string, OverlayStyle> = {
-  mean: { color: "#161616", dash: "6 4", width: 2 },
-  median: { color: "#6929c4", dash: "2 3", width: 2 },
-  cumulative_average: { color: "#0043ce", dash: "8 4", width: 2 },
-  running_average: { color: "#161616", width: 2 },
-};
+export type { OverlayStyle } from "./chartTheme";
 
 export interface LineDataset {
   key: string;

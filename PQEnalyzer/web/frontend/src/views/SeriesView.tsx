@@ -3,14 +3,13 @@ import { Info } from "@molarverse/pq-design";
 import { Download, RefreshCw } from "lucide-react";
 import {
   Legend,
-  OVERLAY_STYLES,
-  SERIES_COLORS,
   type LineDataset,
 } from "../charts";
 import { UPlotChart, type UPlotChartHandle } from "../components/UPlotChart";
 import { formatUnit, formatValue, type OverlayFlags, type OverlayItem, type SeriesResponse, type SummaryResponse } from "../api";
 import { TitleRow } from "../components/Chrome";
 import { AnalysisLine, StatLine } from "../components/Stats";
+import { useChartTheme } from "../chartTheme";
 
 export interface SeriesViewProps {
   focus: string;
@@ -78,6 +77,7 @@ export function SeriesView({
     });
   };
 
+  const theme = useChartTheme();
   const datasets = useMemo<LineDataset[]>(() => {
     if (flags.autocorrelation) {
       return overlays.filter((overlay) => overlay.axis === "lag").map((overlay) => ({
@@ -85,7 +85,7 @@ export function SeriesView({
         label: overlay.label,
         time: overlay.time,
         values: overlay.values,
-        color: "#161616",
+        color: theme.ink,
         width: 2,
       }));
     }
@@ -94,7 +94,7 @@ export function SeriesView({
           label: item.label,
           time: item.time,
           values: item.values,
-          color: SERIES_COLORS[index % SERIES_COLORS.length],
+          color: theme.series[index % theme.series.length],
           width: 1.5,
           endpoint: true,
           segments: item.segments,
@@ -106,12 +106,12 @@ export function SeriesView({
         .replace("Cumulative Average", "cum avg"),
       time: overlay.time,
       values: overlay.values,
-      color: OVERLAY_STYLES[overlay.key]?.color ?? "#393939",
-      dash: OVERLAY_STYLES[overlay.key]?.dash,
-      width: OVERLAY_STYLES[overlay.key]?.width ?? 1.5,
+      color: theme.overlays[overlay.key]?.color ?? theme.inkSoft,
+      dash: theme.overlays[overlay.key]?.dash,
+      width: theme.overlays[overlay.key]?.width ?? 1.5,
     }));
     return [...files, ...derived];
-  }, [series, overlays, flags.autocorrelation]);
+  }, [series, overlays, flags.autocorrelation, theme]);
 
   const exportPNG = () => {
     const url = mainRef.current?.exportPNG();
