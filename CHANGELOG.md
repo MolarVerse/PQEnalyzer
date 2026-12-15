@@ -3,14 +3,20 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
-- Browser: a live update on an open chart no longer flashes a placeholder and rebuilds the chart; the chart stays on screen and keeps your zoom.
-- Browser: the dashboard no longer computes convergence estimates it never shows, so a refresh of a 200,000-row run takes 0.06 s instead of 0.19 s. The chart view still shows them.
-- Browser: refreshing a long run reads only the new rows (200,000 rows: 0.76 → 0.19 s per update), and a half-written last line no longer makes the refresh fail.
-- Browser: a live update over a slow link needs 4 requests instead of 9 (about 1.6 s → 0.9 s at 300 ms per round trip), and the chart no longer disappears behind "Loading session…" while it updates.
-- Browser: requests after a pause of more than 5 seconds no longer wait one extra round trip: the server keeps idle connections open for 75 seconds.
-- Browser charts with a mean or average open one network round trip sooner.
-- The browser view (`pqenalyzer web`) loads much faster over slow links (mobile, Tailscale): responses are compressed (about 3× less data) and the browser keeps the app's files instead of asking again on every visit.
-- Browser: the tooltip names the file of each point, a **Files** list hides single files, and **Show files separately** draws one line per file.
+## [v0.15.0] - 2026-12-15
+
+### Faster browser view
+
+Checked on a simulated mobile link and with a 200,000-row run.
+
+- `pqenalyzer web` loads much faster over slow links: responses are compressed (about 3× less data) and the browser keeps the app's files between visits.
+- A live update needs 4 requests instead of 9 (about 1.6 → 0.9 s at 300 ms per round trip), and the chart stays on screen and keeps your zoom.
+- Refreshing a long run reads only the new rows and skips unused statistics (200,000 rows: 0.76 → 0.06 s per update). A half-written last line no longer breaks the refresh.
+- Charts with a mean or average open one round trip sooner, and requests after a pause no longer wait an extra round trip.
+
+### Files
+
+- The tooltip names the file of each point, a **Files** list hides single files, and **Show files separately** draws one line per file.
 
 ## [v0.14.0] - 2026-12-09
 
