@@ -3,6 +3,8 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Browser: the whole view uses one background tone, so the main area no longer looks like a separate window.
+
 - Browser: dark mode. The view follows your system setting, and the header button picks System, Light or Dark; charts switch to dark colors too.
 
 ## [v0.15.0] - 2026-12-15
