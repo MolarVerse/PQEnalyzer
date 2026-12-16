@@ -15,10 +15,9 @@ phone-series-*: TEMPERATURE, Series, Mean selected, 390 x 844.
 In the manual, give the light image the class only-light and the dark image
 only-dark; the page then shows the one that matches its theme.
 
-desktop.png: Tkinter controls, captured on macOS on 2026-10-06 from v0.10.0
-code with examples/md-02.en. It is out of date: the window now reads
-"Window length (samples)" and "Plot text size" and has a "Settings for the
-next plot" line. Recapture on a system whose Tk draws smooth fonts.
+desktop.png: Tkinter controls, 2026-12-16, PQEnalyzer 0.16.0 from PyPI with
+examples/md-01.en and md-02.en. Captured on Linux in Xvfb with a Tk build that
+uses Xft and IBM Plex Mono installed; 256-color PNG.
 
 The scientific comparison figure is generated separately by
 docs/examples/plot_analysis.py.
