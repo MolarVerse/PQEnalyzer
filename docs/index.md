@@ -6,7 +6,7 @@ Inspect simulation output on the desktop or in your browser.
 
 | Interface | Command |
 | --- | --- |
-| [Desktop — default](getting-started.md#desktop-default) | `pqenalyzer simulation.en` |
+| [Desktop (default)](getting-started.md#desktop-default) | `pqenalyzer simulation.en` |
 | [Browser](getting-started.md#browser) | `pqenalyzer web simulation.en` |
 
 ```{figure} assets/screenshots/desktop.png

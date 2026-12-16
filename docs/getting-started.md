@@ -2,7 +2,7 @@
 
 | Interface | Command |
 | --- | --- |
-| [Desktop (Tkinter) — default](#desktop-default) | `pqenalyzer simulation.en` |
+| [Desktop (Tkinter, default)](#desktop-default) | `pqenalyzer simulation.en` |
 | [Browser](#browser) | `pqenalyzer web simulation.en` |
 
 ## Desktop (default)
@@ -47,8 +47,7 @@ If an overlay cannot be drawn, the plot says why in its lower-left corner, for
 example **Not drawn: Difference plotting requires shared simulation-time
 values.**
 
-Closing a plot window frees its data, so long sessions with many files stay
-light.
+Closing a plot window frees its data (about 15 MB per window with 60 files).
 
 To add a mean line to just one window, click inside that plot. Check that
 **Editing:** above Statistics names the quantity and plot type you want, then
@@ -126,6 +125,10 @@ pqenalyzer web simulation.en
 ### 1. Choose a quantity
 
 Click a dashboard tile, or search with `Ctrl+K` (`Cmd+K` on macOS).
+**Sort** orders the tiles by name or drift.
+
+If the dashboard says **No parameters found**, the file has no parameter
+names. Put the matching `.info` file next to each `.en` file and start again.
 
 ![Dashboard with one tile per observable and units beside each name](assets/screenshots/dashboard.png)
 
@@ -147,7 +150,8 @@ With several files, for example `pqenalyzer web run-*.en`, the series shows
 one combined line. Hover it to see which file a point comes from: the tooltip
 names it, for example `run-17.en 329.1`.
 
-Click **Files: 60 shown** above the chart to open the file list:
+Click **Files: 60 shown** beside the Series/Histogram switch to open the file
+list:
 
 - Clear a file to leave it out of the chart, histogram, statistics and
   dashboard. The button then reads, for example, **Files: 3 of 60 shown**.
@@ -159,26 +163,44 @@ The browser remembers hidden files and the separate view for these paths.
 
 ### 3. Inspect the distribution
 
-Choose **Histogram**. **Options** controls bins, reference lines and KDE.
+Choose **Histogram** in the switch beside the chart title. **Options** controls
+bins, reference lines and KDE.
 
 ![Temperature histogram with bin and density options open](assets/screenshots/histogram.png)
 
 | Control | Action |
 | --- | --- |
 | **All** / `Esc` | Return to the dashboard; first `Esc` leaves an active input or panel |
-| **Series** / **Histogram**, or `1` / `2` | Change chart type |
+| **Series** / **Histogram** switch, or `1` / `2` | Change chart type. The switch sits in the row with the title, next to **Sort** on the dashboard and **Analysis** or **Options** on a chart |
 | **Analysis** / **Options**, or `o` | Show chart controls |
 | Left/Right arrows, `Home`, `End` | Inspect a focused chart without a mouse |
-| Watching indicator | Pause or resume file updates |
+| **Auto** in the header | Pause or resume auto-refresh |
+| Refresh icon beside **Analysis** | Read the files once. Shown in Series only while auto-refresh is paused |
+| Status in the header | Show the health checks |
 | Download icon (Series) | Save the chart as PNG |
 | `?` | Show all shortcuts |
 
+### Live updates
+
+Auto-refresh is on at start: charts update when a loaded file changes.
+Press **Auto** in the header to pause it. While it is paused, a notice says
+when files changed on disk; press **Refresh** there or the refresh icon to
+load them.
+
 ### Light and dark
 
-The browser view follows your system setting. Press the theme button in the
-header (monitor, sun or moon icon) to choose **System**, **Light** or **Dark**.
-The choice is saved in this browser. A downloaded chart PNG uses the theme you
-see on screen.
+The browser view follows your system setting. Press the theme button at the
+right end of the header (monitor, sun or moon icon) to move to the next of
+**System**, **Light** and **Dark**. Charts switch too. The choice is saved in
+this browser and shared with other PQ apps on the same address. A downloaded
+chart PNG uses the theme you see on screen; switch to **Light** first for a
+white figure. The desktop interface is always light.
+
+### Phones
+
+On a narrow screen the header keeps search, **Auto**, help and the theme
+button. With several files, the **Files** button moves to its own line below
+the Series/Histogram switch.
 
 ## Install and open
 
@@ -221,8 +243,8 @@ Keep the terminal running. Press `Ctrl+C` to stop the server.
 The heading and URL use the PQ accent in a capable terminal. `NO_COLOR=1`
 disables color; redirected output and `TERM=dumb` are plain.
 
-At the default `--log-level info`, the terminal reports only useful server
-and data transitions:
+At the default `--log-level info`, the terminal reports server and data
+events:
 
 ```text
 15:22:03 INFO    Server ready.

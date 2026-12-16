@@ -6,7 +6,7 @@ Inspect simulation output: time series, distributions and autocorrelation.
 
 | Interface | Command |
 | --- | --- |
-| Desktop — default | `pqenalyzer simulation.en` |
+| Desktop (default) | `pqenalyzer simulation.en` |
 | Browser | `pqenalyzer web simulation.en` |
 
 <img src="docs/assets/screenshots/desktop.png" alt="Default Tkinter desktop controls for temperature, statistics and plot windows" width="280">
@@ -27,10 +27,12 @@ python -m pip install PQEnalyzer
 | --- | --- |
 | Choose a quantity | Dashboard tile or `Ctrl/Cmd+K` |
 | Inspect or analyze | Hover the chart; open **Analysis** |
-| See the distribution | **Histogram** or `2` |
+| See the distribution | **Histogram** in the switch beside the chart title, or `2` |
+| Pause live updates | **Auto** in the header |
+| Light or dark | Theme button in the header: System, Light or Dark |
 
-In the browser, multiple files form **one dataset** (separate time segments in time order, otherwise command-line order), across every chart and analysis.
-Read the original files directly; no conversion is needed.
+In the browser, several files form **one dataset** for every chart and analysis. Separate time segments join in time order; overlapping files keep command-line order.
+PQEnalyzer reads the original files; no conversion is needed.
 
 [Visual guide](https://molarverse.github.io/PQEnalyzer/getting-started.html) ·
 [Methods](https://molarverse.github.io/PQEnalyzer/analysis.html) ·

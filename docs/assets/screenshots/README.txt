@@ -3,6 +3,8 @@ PQEnalyzer browser captures, 2026-10-06
 Source: origin/main at 9d3ce6ee3c83b2d43bf5d284f419703604a61a3a.
 Input: examples/md-01.en followed by examples/md-02.en, with matching .info.
 Viewport: 1280 x 800. Captures show the bundled browser interface unchanged.
+They predate 0.16.0: the header still has the Series/Histogram tabs and the
+"watching" indicator. Recapture with the same input and viewport.
 
 dashboard.png: initial dashboard.
 series-analysis.png: TEMPERATURE, Series, mean selected, Analysis open.
