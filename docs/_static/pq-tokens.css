@@ -1,5 +1,5 @@
 /* Generated from tokens.json by scripts/build-tokens.mjs — do not edit. */
-/* MolarVerse flat-mono: IBM Carbon Gray 10 palette in a monospaced, square-cornered variant. Single source of truth for every PQ tool; tokens.css is generated from this file. */
+/* MolarVerse flat-mono: Neutral gray palette with a blue-gray dark theme, monospaced and square-cornered. Single source of truth for every PQ tool; tokens.css is generated from this file. */
 :root {
   color-scheme: light;
   --mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -14,15 +14,22 @@
   --border-strong: #8d8d8d;
   --accent: #0f62fe;
   --accent-dark: #0043ce;
+  --on-accent: #ffffff;
   --accent-soft: #edf5ff;
+  --on-accent-soft: #0043ce;
   --success: #198038;
   --success-soft: #defbe6;
   --warning: #8e6a00;
   --warning-soft: #fcf4d6;
   --danger: #da1e28;
   --danger-soft: #fff1f1;
-  --selected: #393939;
+  --selected: #e0e0e0;
+  --on-selected: #161616;
   --focus-color: #0f62fe;
+  --pressed: #e8e8e8;
+  --hover: rgb(0 0 0 / 6%);
+  --overlay: rgb(22 22 22 / 50%);
+  --scrim: rgb(29 31 30 / 30%);
   --radius: 0;
   --radius-sm: 0;
   --shadow: none;
@@ -34,4 +41,74 @@
   --code-number: #6929c4;
   --code-switch: #198038;
   --code-file: #005d5d;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #111417;
+  --surface: #20252b;
+  --surface-subtle: #181c21;
+  --surface-blue: #1b2c44;
+  --ink: #eceff2;
+  --ink-soft: #c3cad2;
+  --muted: #98a2ad;
+  --border: #414a55;
+  --border-strong: #76828f;
+  --accent: #5b9bff;
+  --accent-dark: #8fbaff;
+  --on-accent: #111417;
+  --accent-soft: #1b2c44;
+  --on-accent-soft: #a6c8ff;
+  --success: #42be65;
+  --success-soft: #12301f;
+  --warning: #e9bd3a;
+  --warning-soft: #33290f;
+  --danger: #ff7279;
+  --danger-soft: #3a1a1d;
+  --selected: #303841;
+  --on-selected: #ffffff;
+  --focus-color: #ffffff;
+  --pressed: #2a3038;
+  --hover: rgb(255 255 255 / 7%);
+  --overlay: rgb(5 7 9 / 70%);
+  --scrim: rgb(5 7 9 / 50%);
+  --code-number: #be95ff;
+  --code-switch: #42be65;
+  --code-file: #3ddbd9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #111417;
+    --surface: #20252b;
+    --surface-subtle: #181c21;
+    --surface-blue: #1b2c44;
+    --ink: #eceff2;
+    --ink-soft: #c3cad2;
+    --muted: #98a2ad;
+    --border: #414a55;
+    --border-strong: #76828f;
+    --accent: #5b9bff;
+    --accent-dark: #8fbaff;
+    --on-accent: #111417;
+    --accent-soft: #1b2c44;
+    --on-accent-soft: #a6c8ff;
+    --success: #42be65;
+    --success-soft: #12301f;
+    --warning: #e9bd3a;
+    --warning-soft: #33290f;
+    --danger: #ff7279;
+    --danger-soft: #3a1a1d;
+    --selected: #303841;
+    --on-selected: #ffffff;
+    --focus-color: #ffffff;
+    --pressed: #2a3038;
+    --hover: rgb(255 255 255 / 7%);
+    --overlay: rgb(5 7 9 / 70%);
+    --scrim: rgb(5 7 9 / 50%);
+    --code-number: #be95ff;
+    --code-switch: #42be65;
+    --code-file: #3ddbd9;
+  }
 }

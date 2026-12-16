@@ -1,9 +1,9 @@
 Shared documentation assets
 
-pq-tokens.css: exact copy of @molarverse/pq-design 0.1.3 tokens.css.
-Archive: https://github.com/MolarVerse/PQDesign/releases/download/v0.1.3/molarverse-pq-design-0.1.3.tgz
-Archive SHA256: 584f9a1bb5e22f74dde567e65f900dbeb3990818484dd37d20c4e20fb3e52256
-Token SHA256: 459ba0c2d6b016e586d1635d653eda2355ff91488604dafb5a42abf73299a66f
+pq-tokens.css: exact copy of @molarverse/pq-design 0.5.0 tokens.css.
+Archive: https://github.com/MolarVerse/PQDesign/releases/download/v0.5.0/molarverse-pq-design-0.5.0.tgz
+Archive SHA256: 3aa17d8738fa0bdf37233afb3db80f88263b9082af783b675fb4a3685daa953a
+Token SHA256: 12ea7ad3d39114fae0868d0c70935eac4a4d3137028516806f255d388e86c368
 
 pq-docs.css: shared Furo mapping maintained in MolarVerse/PQDesign,
 https://github.com/MolarVerse/PQDesign/blob/main/docs/_static/pq-docs.css
