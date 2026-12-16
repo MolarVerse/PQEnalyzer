@@ -1,25 +1,29 @@
 # Remote access over SSH and VPN
 
-On the computer that holds your files, run the following command. Replace
-`simulation.en` with your energy file:
+Run PQEnalyzer on the computer that holds your files and view it in the
+browser on your laptop or phone.
 
 ```bash
 pqenalyzer web simulation.en --remote
 ```
 
-If the terminal shows a QR code, scan it with a phone on the same tailnet.
-You can also open the printed private link on your laptop. If no private
-route is configured, run the printed SSH command on your laptop instead,
-then open the local address it prints. Leave the app and any SSH tunnel
-running while you work. No network settings are changed.
+Then do what the terminal prints:
 
-Run PQEnalyzer beside the simulation files on the server and open its web
-interface in your desktop browser. The server reads and analyzes the original
-files; the interface and chart data travel over an encrypted SSH connection.
-No CSV conversion or manual transfer of the input files is required.
+- **A QR code:** scan it with a phone on the same tailnet, or open the
+  printed private link on your laptop.
+- **An SSH command** (no private route is configured): run it on your
+  laptop, then open the local address it prints.
 
-Only the server needs PQEnalyzer installed. Your desktop needs SSH and a browser.
-Use your own username and server hostname in place of the examples below.
+Leave the app and any SSH tunnel running while you work. No network settings
+are changed.
+
+The server reads and analyzes the original files; the interface and chart
+data travel over an encrypted SSH connection. No CSV conversion or manual
+transfer of the input files is required. Only the server needs PQEnalyzer
+installed; your desktop needs SSH and a browser.
+
+The rest of this page sets up the SSH tunnel by hand. Use your own username
+and server hostname in place of the examples.
 
 ## From home over VPN
 

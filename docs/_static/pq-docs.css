@@ -1,13 +1,17 @@
-/* Shared Furo mapping. Source: MolarVerse/PQDesign, docs/_static/pq-docs.css. */
+/* Shared Furo styling. Source: MolarVerse/PQDesign, docs/_static/pq-docs.css. */
+
+/* Fonts: system sans for reading, the PQ mono stack for headings and code. No webfont is loaded. */
 body {
-  --font-stack: var(--mono);
+  --pq-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+  --font-stack: var(--pq-sans);
   --font-stack--monospace: var(--mono);
-  --font-size--normal: calc(var(--type-base-size) + 2px);
-  line-height: var(--type-line-height);
+  --font-stack--headings: var(--mono);
 }
 
-body[data-theme="light"] {
-  color-scheme: light;
+/* Furo palette from the PQ tokens. pq-docs.js copies Furo's theme choice to
+   <html data-theme>, so the tokens switch between light and dark themselves. */
+body[data-theme="light"],
+body:not([data-theme="light"]) {
   --color-foreground-primary: var(--ink);
   --color-foreground-secondary: var(--ink-soft);
   --color-foreground-muted: var(--muted);
@@ -15,44 +19,49 @@ body[data-theme="light"] {
   --color-background-primary: var(--surface);
   --color-background-secondary: var(--surface-subtle);
   --color-background-hover: var(--accent-soft);
+  --color-background-hover--transparent: transparent;
   --color-background-border: var(--border);
+  --color-background-item: var(--border);
   --color-brand-primary: var(--accent);
   --color-brand-content: var(--accent-dark);
+  --color-brand-visited: var(--accent-dark);
   --color-highlight-on-target: var(--accent-soft);
-  --color-code-background: var(--surface-subtle);
+  --color-inline-code-background: var(--surface-subtle);
+  --color-admonition-background: var(--surface);
+  --color-card-background: var(--surface);
+  --color-card-border: var(--border);
+  --color-table-border: var(--border);
+  --color-admonition-title: var(--accent);
+  --color-admonition-title-background: var(--accent-soft);
+  --color-admonition-title--note: var(--accent);
+  --color-admonition-title-background--note: var(--accent-soft);
+  --color-admonition-title--seealso: var(--accent);
+  --color-admonition-title-background--seealso: var(--accent-soft);
+  --color-admonition-title--important: var(--accent);
+  --color-admonition-title-background--important: var(--accent-soft);
+  --color-admonition-title--tip: var(--success);
+  --color-admonition-title-background--tip: var(--success-soft);
+  --color-admonition-title--hint: var(--success);
+  --color-admonition-title-background--hint: var(--success-soft);
+  --color-admonition-title--warning: var(--warning);
+  --color-admonition-title-background--warning: var(--warning-soft);
+  --color-admonition-title--caution: var(--warning);
+  --color-admonition-title-background--caution: var(--warning-soft);
+  --color-admonition-title--attention: var(--warning);
+  --color-admonition-title-background--attention: var(--warning-soft);
+  --color-admonition-title--danger: var(--danger);
+  --color-admonition-title-background--danger: var(--danger-soft);
+  --color-admonition-title--error: var(--danger);
+  --color-admonition-title-background--error: var(--danger-soft);
 }
 
-body[data-theme="dark"] { color-scheme: dark; }
-
-@media (prefers-color-scheme: light) {
-  body:not([data-theme="dark"]) {
-    color-scheme: light;
-    --color-foreground-primary: var(--ink);
-    --color-foreground-secondary: var(--ink-soft);
-    --color-foreground-muted: var(--muted);
-    --color-foreground-border: var(--border-strong);
-    --color-background-primary: var(--surface);
-    --color-background-secondary: var(--surface-subtle);
-    --color-background-hover: var(--accent-soft);
-    --color-background-border: var(--border);
-    --color-brand-primary: var(--accent);
-    --color-brand-content: var(--accent-dark);
-    --color-highlight-on-target: var(--accent-soft);
-    --color-code-background: var(--surface-subtle);
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  body:not([data-theme="light"]) {
-    color-scheme: dark;
-  }
-}
-
+/* Sidebar and mobile header */
 .sidebar-brand { flex-direction: row; align-items: center; gap: var(--space); padding-block: var(--pad); }
 .sidebar-logo-container { display: flex; flex: 0 0 3rem; align-items: center; margin: 0; }
 .sidebar-logo { width: 3rem; margin: 0; }
-.sidebar-brand-text { margin: 0; font-size: 1.125rem; line-height: 1.25; }
-.mobile-header .brand { display: flex; align-items: center; gap: 0.75rem; }
+.sidebar-brand-text { margin: 0; font-family: var(--mono); font-size: 1.125rem; font-weight: 600; line-height: 1.25; }
+.sidebar-tree .current-page > .reference { box-shadow: inset 2px 0 0 var(--accent); }
+.mobile-header .brand { display: flex; align-items: center; gap: 0.75rem; font-family: var(--mono); font-weight: 600; }
 .mobile-header .brand::before {
   content: "";
   width: 2rem;
@@ -60,14 +69,161 @@ body[data-theme="dark"] { color-scheme: dark; }
   flex: 0 0 2rem;
   background: url("pq-logo.png") center / contain no-repeat;
 }
-.content :is(.sd-card, .admonition, pre, code, table, img) { border-radius: var(--radius); }
-.sd-card { box-shadow: var(--shadow); border-color: var(--color-background-border); }
-.sd-card:hover { border-color: var(--color-brand-primary); }
-:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
-.content figure { margin: calc(2 * var(--space)) 0; }
-.content figure img { max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 2px; }
+
+/* Reading text */
+.content { width: 46rem; }
+article { line-height: 1.65; }
+article :is(h1, h2, h3, h4) { font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+article h1 { font-size: 2rem; margin-block: 0.5rem 1.25rem; }
+article h2 { font-size: 1.375rem; margin-block: 1.5rem 1rem; }
+article h3 { font-size: 1.0625rem; margin-block: 2.25rem 0.75rem; }
+article h4 { font-size: 1rem; margin-block: 1.75rem 0.5rem; }
+article > section > section { margin-top: 2.75rem; border-top: 1px solid var(--border); }
+article p { margin: 0.85rem 0; }
+article li { margin: 0.3rem 0; }
+article a { text-underline-offset: 0.18em; }
+
+/* Shape */
+.content :is(.sd-card, .admonition, pre, code, table, img, details) { border-radius: var(--radius); }
+.sd-card { box-shadow: var(--shadow); border-color: var(--border); }
+.sd-card:hover { border-color: var(--accent); }
+
+/* Figures and screenshots */
 .content img { max-width: 100%; height: auto; }
-.pq-figure-link { display: block; }
-.content table { font-size: 0.875rem; border: 1px solid var(--color-background-border); box-shadow: var(--shadow); }
-.content .admonition { box-shadow: var(--shadow); }
-.pq-workspace img, .pq-shot img { width: 100%; border: 1px solid var(--color-background-border); }
+.content figure { margin: calc(2 * var(--space)) 0; }
+.content figcaption { color: var(--muted); font-size: 0.875rem; }
+.pq-figure-link { display: block; margin: 1.25rem 0; }
+.pq-figure-link img { border: 1px solid var(--border); }
+figure .pq-figure-link { margin: 0; }
+.pq-workspace img, .pq-shot img { width: 100%; border: 1px solid var(--border); }
+
+/* Code */
+article .highlight,
+article .highlight pre { background: var(--surface-subtle); }
+article div[class*="highlight-"] { margin: 1.25rem 0; border: 1px solid var(--border); }
+article .highlight pre { padding: 0.9rem 1rem; font-size: 0.875rem; line-height: 1.6; }
+article code.literal {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 0.875em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+article :is(h1, h2, h3, h4) code.literal { font-size: 0.95em; }
+
+/* Tables */
+.content article div.table-wrapper.container { width: 100%; margin: 1.25rem 0; padding: 0; }
+article table code.literal { white-space: nowrap; }
+article table.docutils {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  box-shadow: none;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+article table.docutils :is(th, td) {
+  padding: 0.6rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+article table.docutils :is(th, td):first-child { padding-left: 0; }
+article table.docutils :is(th, td):last-child { padding-right: 0; }
+article table.docutils thead th {
+  border-bottom: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+article table.docutils :is(th, td) p { margin: 0; }
+
+/* Notes */
+.content .admonition {
+  margin: 1.5rem 0;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--color-admonition-title);
+  box-shadow: none;
+  font-size: 0.9375rem;
+}
+.content .admonition > .admonition-title { font-family: var(--mono); font-size: 0.8125rem; font-weight: 600; }
+.content .admonition:is(.tip, .hint) { border-left-color: var(--success); }
+.content .admonition:is(.warning, .caution, .attention) { border-left-color: var(--warning); }
+.content .admonition:is(.danger, .error) { border-left-color: var(--danger); }
+
+/* Collapsible detail: <details><summary>…</summary> … </details> */
+article details { margin: 1rem 0; border: 1px solid var(--border); background: var(--surface); }
+article details > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+article details > summary::-webkit-details-marker { display: none; }
+article details > summary::before { content: "+"; flex: 0 0 1ch; color: var(--accent-dark); font-family: var(--mono); }
+article details[open] > summary::before { content: "\2212"; }
+article details > summary:hover { background: var(--accent-soft); }
+article details[open] > summary { border-bottom: 1px solid var(--border); }
+article details > :not(summary) { margin-inline: 1rem; }
+article details + details { margin-top: -1rem; border-top: 0; }
+
+/* Start page: a "pq-hero" container with one lead sentence and one screenshot */
+.main:has(.pq-hero) .content { width: 58rem; }
+.pq-hero { margin: 0 0 2.5rem; }
+.pq-hero > p { max-width: 38rem; margin: 0 0 1.75rem; color: var(--ink-soft); font-size: 1.25rem; line-height: 1.5; }
+.pq-hero .pq-figure-link { margin: 0; }
+
+/* Task cards: a "pq-cards" container holding one list; each item starts with a link */
+.pq-cards > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin: 1.5rem 0 2.5rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: var(--border);
+  list-style: none;
+}
+.pq-cards > ul > li {
+  position: relative;
+  box-sizing: border-box;
+  flex: 1 1 16rem;
+  margin: 0;
+  padding: 1.1rem 1.25rem 1.25rem;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.main:has(.pq-hero) .pq-cards > ul > li { flex-basis: 11rem; }
+.pq-cards > ul > li:hover { background: var(--accent-soft); }
+.pq-cards > ul > li p { margin: 0; }
+.pq-cards > ul > li a:first-child {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pq-cards > ul > li a:first-child::before { content: ""; position: absolute; inset: 0; }
+.pq-cards > ul > li a:first-child::after { content: " \2192"; color: var(--accent-dark); }
+
+@media (max-width: 46em) {
+  article h1 { font-size: 1.625rem; }
+  article h2 { font-size: 1.25rem; }
+  .pq-hero > p { font-size: 1.0625rem; }
+  article .highlight pre { font-size: 0.8125rem; }
+}

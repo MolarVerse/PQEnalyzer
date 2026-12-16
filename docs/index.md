@@ -1,34 +1,41 @@
 # PQEnalyzer
 
-Inspect simulation output on the desktop or in your browser.
+````{container} pq-hero
+Plot the output of a PQ or QMCFC simulation in your browser or in a desktop
+window, also while the job is still running.
 
-**Desktop (Tkinter) is the default.** The `web` command starts the browser interface.
-
-| Interface | Command |
-| --- | --- |
-| [Desktop (default)](getting-started.md#desktop-default) | `pqenalyzer simulation.en` |
-| [Browser](getting-started.md#browser) | `pqenalyzer web simulation.en` |
-
-```{figure} assets/screenshots/desktop.png
-:width: 320px
-:alt: Default Tkinter window with parameter, statistics, refresh and plot controls
-
-Desktop controls. Plot, Histogram and Live Monitor open separate windows.
+```{image} assets/screenshots/series-analysis-light.png
+:class: only-light
+:alt: Browser view of a temperature series with its mean line and the Analysis panel open
 ```
 
-![Browser temperature series with its mean and the Analysis controls open](assets/screenshots/series-analysis.png)
+```{image} assets/screenshots/series-analysis-dark.png
+:class: only-dark
+:alt: Browser view of a temperature series with its mean line and the Analysis panel open, dark theme
+```
+````
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
 python -m pip install PQEnalyzer
+pqenalyzer web simulation.en
 ```
 
-| Start here | Reference |
-| --- | --- |
-| [Use the GUI](getting-started.md) | [Charts and uncertainty](analysis.md) |
-| [Open files](input.md) | [Formats, units and dataset order](input.md#dataset-conventions) |
-| [Connect from a cluster or home VPN](remote-access.md) | [Development](development.md) |
+Without `web`, the same command opens the desktop window. Python 3.10 or newer.
+
+```{container} pq-cards
+- [**Browser**](getting-started.md#browser)
+  Dashboard, series, histogram and autocorrelation.
+- [**Desktop**](getting-started.md#desktop)
+  Tkinter plot windows and a live monitor.
+- [**Your files**](input.md)
+  `.en`, `.box` and `.opt`; many files as one run.
+- [**Remote access**](remote-access.md)
+  Run it beside the data and view it over SSH or VPN.
+```
+
+Reference: [charts and uncertainty](analysis.md) ·
+[formats, units and file order](input.md#dataset-conventions) ·
+[development](development.md)
 
 ```{toctree}
 :hidden:

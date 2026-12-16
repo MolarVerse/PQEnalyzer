@@ -11,7 +11,7 @@ Inspect simulation output: time series, distributions and autocorrelation.
 
 <img src="docs/assets/screenshots/desktop.png" alt="Default Tkinter desktop controls for temperature, statistics and plot windows" width="280">
 
-![Browser temperature series with the Analysis controls open](docs/assets/screenshots/series-analysis.png)
+![Browser temperature series with the Analysis controls open](docs/assets/screenshots/series-analysis-light.png)
 
 ## Open your data
 
