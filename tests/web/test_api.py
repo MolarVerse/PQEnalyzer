@@ -450,6 +450,47 @@ def test_restarted_time_uses_sample_axis_for_every_curve(tmp_path):
         assert sum(histogram["series"][0]["counts"]) == 10
 
 
+def test_restarted_files_give_desktop_and_web_the_same_sequence(tmp_path):
+    """Split lines, the joined line and desktop plots share values and order."""
+    import shutil
+    from fastapi.testclient import TestClient
+    from PQEnalyzer.plots.features import iter_time_series_overlays
+    from PQEnalyzer.plots.options import PlotOptions
+    from PQEnalyzer.plots.series_groups import series_groups
+    from PQEnalyzer.readers import create_reader
+
+    duplicate = tmp_path / "same-steps.en"
+    shutil.copyfile(MD_01, duplicate)
+    shutil.copyfile(str(Path(MD_01).with_suffix(".info")),
+                    str(duplicate.with_suffix(".info")))
+    files = [MD_01, str(duplicate)]
+    with TestClient(create_app(files, "auto")) as overlap:
+        joined = overlap.get("/api/series", params={
+            "parameter": "TEMPERATURE"}).json()["series"][0]
+        split = overlap.get("/api/series", params={
+            "parameter": "TEMPERATURE", "split": "true"}).json()
+        average = overlap.get("/api/overlays", params={
+            "parameter": "TEMPERATURE",
+            "cumulative_average": "true"}).json()["overlays"][0]
+    assert split["time_label"] == "Sample"
+    assert [item["time"] for item in split["series"]] == [
+        list(range(1, 6)), list(range(6, 11))]
+    web_values = [value for item in split["series"] for value in item["values"]]
+    assert web_values == joined["values"]
+
+    reader = create_reader(files)
+    groups = series_groups(reader.filenames, reader.energies, "TEMPERATURE")
+    desktop_time = np.concatenate([group.series.time for group in groups])
+    desktop_values = np.concatenate([group.series.values for group in groups])
+    np.testing.assert_array_equal(desktop_time, joined["time"])
+    np.testing.assert_allclose(desktop_values, joined["values"])
+    overlay = next(iter_time_series_overlays(
+        reader.energies, "TEMPERATURE",
+        PlotOptions.with_enabled("cummulative_average")))
+    np.testing.assert_array_equal(overlay.time, average["time"])
+    np.testing.assert_allclose(overlay.values, average["values"])
+
+
 def test_histogram_bins_one_combined_distribution(client):
     """
     Histogram counts share edges with mean/median guides.

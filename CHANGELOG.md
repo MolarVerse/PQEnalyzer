@@ -3,6 +3,10 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Desktop uses the same dataset as the browser: lines, Histogram, Live Monitor and statistics all read one ordered sequence of your files. Two runs that both restart at 0 ps now plot one after the other on a **Sample** axis, and Cumulative and Running Average no longer double back.
+- Desktop Histogram draws one KDE of all shown files instead of one per file.
+- Browser: **Show files separately** now colors each file's part of that same sequence, so the lines line up with the averages.
+
 ## [v0.16.0] - 2026-12-15
 
 - Browser: dark mode. The view follows your system setting, and the header button picks System, Light or Dark; charts switch to dark colors too. The theme is a calm blue-gray shared by all PQ apps.

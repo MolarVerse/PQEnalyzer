@@ -7,19 +7,6 @@ import numpy as np
 from ..statistics import Statistic
 
 
-def _chart_axis(time, label, unit):
-    """Keep ordered physical time; use sample position after a restart.
-
-    A charting library cannot put two different observations at the same x
-    value. A sample axis retains every point when input files overlap or
-    reset their simulation-time counter.
-    """
-    ordered = np.asarray(time, dtype=float)
-    if np.all(np.isfinite(ordered)) and np.all(np.diff(ordered) > 0):
-        return ordered, label, unit
-    return np.arange(1, ordered.size + 1, dtype=float), "Sample", ""
-
-
 def _analysis_of(values, time):
     """
     Return truncation and correlation estimates for combined values.

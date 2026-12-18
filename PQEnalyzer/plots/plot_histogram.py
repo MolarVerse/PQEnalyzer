@@ -57,7 +57,7 @@ def _calculate_kde_curve(data):
 
 class PlotHistogram(Plot):
     """
-    Plot kernel-density estimates for selected energy parameters.
+    Plot the kernel-density estimate of one ordered dataset.
 
     Attributes
     ----------
@@ -67,6 +67,7 @@ class PlotHistogram(Plot):
     """
 
     plot_kind = "histogram"
+    joins_files = False
 
     def __init__(self, app):
         """
@@ -89,7 +90,7 @@ class PlotHistogram(Plot):
 
     def main_data(self, info_parameter: str) -> None:
         """
-        Plot one KDE curve per input file.
+        Plot one KDE curve of the ordered dataset across visible files.
 
         Parameters
         ----------

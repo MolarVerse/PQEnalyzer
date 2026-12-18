@@ -11,16 +11,18 @@ from matplotlib.ticker import MaxNLocator
 import numpy as np
 
 from .._logging import get_logger
-from ..energy_access import (
-    axis_label,
-    parameter_unit_for_energies,
-)
+from ..energy_access import parameter_unit_for_energies
 from ..preferences import plot_scale_action
 from .labels import parameter_label, unique_path_labels
 from .join import JoinControl
 from .legend import LegendControl
 from .line_picker import LinePicker
-from .series_groups import initial_joined, joined_changed, series_groups
+from .series_groups import (
+    initial_joined,
+    joined_changed,
+    series_groups,
+    time_axis_label,
+)
 from .thinning import thin_lines
 from .view_keeper import ViewKeeper
 from .theme import (
@@ -312,7 +314,9 @@ class PlotDashboard:
         ax.xaxis.get_offset_text().set_visible(bottom_row)
         if bottom_row:
             ax.set_xlabel(
-                axis_label(self.reader.energies[0]),
+                time_axis_label(self.reader.energies, parameter,
+                                getattr(self.app, "hidden_files",
+                                        frozenset())),
                 fontsize=scaled_font_size(8, plot_scale),
             )
 

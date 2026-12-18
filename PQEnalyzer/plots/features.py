@@ -4,10 +4,8 @@ Shared plot feature definitions and evaluators.
 
 from dataclasses import dataclass, field
 
-from ..energy_access import (
-    concatenate_series,
-    difference_series,
-)
+from ..dataset import ordered_dataset
+from ..energy_access import difference_series
 from ..statistics import Statistic
 
 
@@ -191,6 +189,9 @@ def iter_time_series_overlays(
 ):
     """
     Yield enabled time-series overlays for a parameter.
+
+    Difference compares two files on their shared time values; every other
+    overlay analyzes the one ordered dataset.
     """
 
     if options.difference:
@@ -204,7 +205,7 @@ def iter_time_series_overlays(
         )
         return
 
-    energy_series = concatenate_series(energies, info_parameter)
+    energy_series = ordered_dataset(energies, info_parameter).series
     if energy_series.values.size == 0:
         return
 
@@ -257,7 +258,7 @@ def iter_histogram_guides(energies, info_parameter, options):
     Yield enabled histogram guide values for a parameter.
     """
 
-    energy_series = concatenate_series(energies, info_parameter)
+    energy_series = ordered_dataset(energies, info_parameter).series
     if energy_series.values.size == 0:
         return
 
