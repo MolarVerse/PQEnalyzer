@@ -3,6 +3,7 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Box files are always read by PQAnalysis; a wrong column count now names the bad line (#118).
 - `PQEnalyzer.web.serve()` now refuses non-loopback hosts, like `pqenalyzer web`; the browser view has no login, so it only listens on 127.0.0.1, localhost or ::1 (#117).
 
 ## [v0.16.0] - 2026-12-15
