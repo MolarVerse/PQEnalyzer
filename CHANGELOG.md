@@ -3,6 +3,8 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- Box files are always read by PQAnalysis; a wrong column count now names the bad line (#118).
+
 ## [v0.16.0] - 2026-12-15
 
 - Browser: dark mode. The view follows your system setting, and the header button picks System, Light or Dark; charts switch to dark colors too. The theme is a calm blue-gray shared by all PQ apps.
