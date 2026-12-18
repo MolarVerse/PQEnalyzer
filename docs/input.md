@@ -45,6 +45,7 @@ Parsing uses [PQAnalysis](https://github.com/MolarVerse/PQAnalysis).
 - **Chart axis.** Finite, strictly increasing time across the complete
   sequence is used as the chart axis. A restart, overlap, or invalid time
   switches the axis to samples `1, 2, …, N`; observations retain their order.
+  Desktop and browser use the same sequence and axis.
 - **Replicas.** Continuation segments should represent the same sampling
   process. Autocorrelation pairs cross file boundaries. Analyze independent
   replicas or changed ensembles in separate sessions when interpreting

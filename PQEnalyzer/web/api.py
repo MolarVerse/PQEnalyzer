@@ -2,7 +2,7 @@
 JSON data layer for the PQEnalyzer web front end.
 
 Inputs and shared calculations use ``readers`` for parsing,
-``energy_access`` for series/units, ``plots.features`` and ``statistics`` for
+``energy_access`` for units, ``dataset`` for the one ordered dataset, ``plots.features`` and ``statistics`` for
 analysis, and ``plots.labels`` for file labels. The web layer shapes the
 combined data into JSON and downsamples it for transport. Non-finite values
 become ``null``.
@@ -18,15 +18,13 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 from .._terminal import data_summary, event_logger
+from ..dataset import ordered_dataset
 from ..energy_access import (
     available_parameters,
     axis_label,
-    concatenate_series,
     parameter_kind,
     parameter_unit_for_energies,
-    series,
     simulation_time,
-    time_ordered_segments,
 )
 from ..plots.features import (
     iter_histogram_guides,
@@ -38,7 +36,6 @@ from ..statistics import Statistic
 from .calculations import (
     _analysis_of,
     _automatic_bin_count,
-    _chart_axis,
     _downsample,
     _finite_max,
     _finite_min,
@@ -282,7 +279,7 @@ class WebState:
     def series(self, parameter, max_points=MAX_POINTS, exclude=frozenset(),
                split=False):
         """
-        Return one downsampled series across files in input order.
+        Return the ordered dataset, downsampled, as one line or per file.
         """
         with self.lock:
             energies = self._visible_energies(exclude)
@@ -297,22 +294,18 @@ class WebState:
             "label": parameter_label(parameter, unit),
             "source_count": len(matching),
         }
+        dataset = ordered_dataset(energies, parameter)
         if split:
-            return {**header, **self._split_series(energies, parameter,
+            return {**header, **self._split_series(energies, dataset,
                                                    max_points)}
-        ordered = time_ordered_segments(
-            [energies[index] for index in matching])
-        combined = concatenate_series(energies, parameter)
-        raw_values = np.asarray(combined.values, dtype=float)
-        raw_time, time_label, time_unit = _chart_axis(
-            combined.time, axis_label(energies[matching[0]]),
-            _time_unit([energies[index] for index in matching]))
+        raw_values = np.asarray(dataset.values, dtype=float)
+        raw_time = dataset.time
         time, values = _downsample(
             raw_time, raw_values, max_points)
         return {
             **header,
-            "time_label": time_label,
-            "time_unit": time_unit,
+            "time_label": dataset.time_label,
+            "time_unit": dataset.time_unit,
             "series": [{
                 "label": "All data",
                 "rows": int(raw_values.size),
@@ -321,7 +314,7 @@ class WebState:
                 "max": _finite_max(raw_values),
                 "time": _json_list(time),
                 "values": _json_list(values),
-                "segments": self._segments(ordered, raw_time),
+                "segments": self._segments(dataset),
             }],
         }
 
@@ -332,31 +325,23 @@ class WebState:
                 return label
         return ""
 
-    def _segments(self, ordered, raw_time):
+    def _segments(self, dataset):
         """Return where each file starts on the plotted x axis."""
-        segments = []
-        offset = 0
-        for energy in ordered:
-            rows = len(simulation_time(energy))
-            if rows and offset < raw_time.size:
-                segments.append({"label": self._label_of(energy),
-                                 "start": float(raw_time[offset])})
-            offset += rows
-        return segments
+        return [{"label": self._label_of(part.energy),
+                 "start": float(dataset.time[part.start])}
+                for part in dataset.parts
+                if part.start < min(part.stop, dataset.time.size)]
 
-    def _split_series(self, energies, parameter, max_points):
-        """Return one downsampled series per visible file."""
-        matching = [energy for energy in energies if parameter in energy.info]
+    def _split_series(self, energies, dataset, max_points):
+        """Return each visible file's slice of the ordered dataset."""
+        matching = [energy for energy in energies
+                    if dataset.part_series(energy) is not None]
         budget = max(200, int(max_points) // max(1, len(matching)))
         items = []
-        time_label, time_unit = axis_label(matching[0]), _time_unit(matching)
         for energy in matching:
-            values = np.asarray(series(energy, parameter).values, dtype=float)
-            raw_time, label, unit = _chart_axis(
-                simulation_time(energy), axis_label(energy), _time_unit([energy]))
-            if label == "Sample":
-                time_label, time_unit = label, unit
-            time, shown = _downsample(raw_time, values, budget)
+            part = dataset.part_series(energy)
+            values = np.asarray(part.values, dtype=float)
+            time, shown = _downsample(part.time, values, budget)
             items.append({
                 "label": self._label_of(energy),
                 "rows": int(values.size),
@@ -366,8 +351,8 @@ class WebState:
                 "time": _json_list(time),
                 "values": _json_list(shown),
             })
-        return {"time_label": time_label, "time_unit": time_unit,
-                "series": items}
+        return {"time_label": dataset.time_label,
+                "time_unit": dataset.time_unit, "series": items}
 
     def overlays(self, parameter, flags, window_size="", exclude=frozenset()):
         """
@@ -375,20 +360,11 @@ class WebState:
         """
         with self.lock:
             energies = self._visible_energies(exclude)
-        matching = [
-            (index, energy) for index, energy in enumerate(energies)
-            if parameter in energy.info
-        ]
-        if not matching:
-            raise ValueError(
-                f"Parameter {parameter} is not present in any input file.")
-        combined = concatenate_series(energies, parameter)
-        values = np.asarray(combined.values, dtype=float)
+        dataset = ordered_dataset(energies, parameter)
+        values = np.asarray(dataset.values, dtype=float)
         if values.size == 0:
             return {"parameter": parameter, "overlays": []}
-        plot_time, _, _ = _chart_axis(
-            combined.time, axis_label(matching[0][1]),
-            _time_unit([energy for _, energy in matching]))
+        plot_time = dataset.time
         guides = []
 
         def add(key, label, source_time, source_values, axis="time"):
@@ -444,8 +420,8 @@ class WebState:
             raise ValueError(
                 f"Parameter {parameter} is not present in any input file.")
         unit = parameter_unit_for_energies(energies, parameter)
-        combined = concatenate_series(energies, parameter)
-        finite = np.asarray(combined.values, dtype=float)
+        finite = np.asarray(ordered_dataset(energies, parameter).values,
+                            dtype=float)
         finite = finite[np.isfinite(finite)]
         if finite.size == 0:
             raise ValueError(
@@ -516,17 +492,14 @@ class WebState:
         """
         Return the dashboard payload for one parameter.
         """
-        matching = _matching_indices(energies, name)
         try:
             unit = parameter_unit_for_energies(energies, name)
         except ValueError:
             unit = ""
         try:
-            combined = concatenate_series(energies, name)
-            values = np.asarray(combined.values, dtype=float)
-            time, _, _ = _chart_axis(
-                combined.time, axis_label(energies[matching[0]]),
-                _time_unit([energies[index] for index in matching]))
+            dataset = ordered_dataset(energies, name)
+            values = np.asarray(dataset.values, dtype=float)
+            time = dataset.time
             finite = values[np.isfinite(values)]
             _, spark = _downsample(time, values, SPARK_POINTS)
             spark = _json_list(spark)
@@ -561,11 +534,9 @@ class WebState:
             raise ValueError(
                 f"Parameter {parameter} is not present in any input file.")
         unit = parameter_unit_for_energies(energies, parameter)
-        combined_series = concatenate_series(energies, parameter)
-        values = np.asarray(combined_series.values, dtype=float)
-        time, _, _ = _chart_axis(
-            combined_series.time, axis_label(energies[matching[0]]),
-            _time_unit([energies[index] for index in matching]))
+        dataset = ordered_dataset(energies, parameter)
+        values = np.asarray(dataset.values, dtype=float)
+        time = dataset.time
         combined = _stats_of_array(
             values[np.isfinite(values)],
             label="combined",
@@ -581,19 +552,6 @@ class WebState:
             "combined": combined,
             "kind": kind,
         }
-
-def _time_unit(energies):
-    """
-    Return the simulation-time unit, or an empty string when unknown.
-    """
-    for energy in energies:
-        unit = getattr(energy, "simulation_time_unit", None)
-        if unit:
-            return unit
-        unit = getattr(energy, "units", {}).get("SIMULATION-TIME")
-        if unit:
-            return unit
-    return ""
 
 
 def _snapshot_key(snapshot):
@@ -644,8 +602,8 @@ def _kind_of(energies, parameter):
     when the series cannot be concatenated).
     """
     try:
-        combined = concatenate_series(energies, parameter)
-        values = np.asarray(combined.values, dtype=float)
+        values = np.asarray(ordered_dataset(energies, parameter).values,
+                            dtype=float)
     except ValueError:
         values = None
     return parameter_kind(parameter, values)

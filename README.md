@@ -31,7 +31,7 @@ python -m pip install PQEnalyzer
 | Pause live updates | **Auto** in the header |
 | Light or dark | Theme button in the header: System, Light or Dark |
 
-In the browser, several files form **one dataset** for every chart and analysis. Separate time segments join in time order; overlapping files keep command-line order.
+On desktop and in the browser, several files form **one dataset** for every chart and analysis. Separate time segments join in time order; overlapping files keep command-line order.
 PQEnalyzer reads the original files; no conversion is needed.
 
 [Visual guide](https://molarverse.github.io/PQEnalyzer/getting-started.html) ·

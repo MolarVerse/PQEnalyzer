@@ -101,8 +101,8 @@ list:
 - Clear a file to leave it out of the chart, histogram, statistics and
   dashboard. The button then reads, for example, **Files: 3 of 60 shown**.
 - **Show all** and **Hide all** change the whole list.
-- **Show files separately** draws one line per file, which helps compare
-  replicas or spot one bad restart.
+- **Show files separately** colors each file's part of the same ordered
+  line, which helps spot one bad restart.
 
 The browser remembers hidden files and the separate view for these paths.
 
@@ -230,7 +230,8 @@ toolbar. For example, `pqenalyzer run-*.en` then draws one line, `60 files
 joined`, in time order instead of 60 lines. Clear it to see each file again.
 New windows use your last choice. Until you change it, it starts checked when
 more than eight files follow each other in time; overlapping files such as
-replicas start unjoined. Statistics always pool the files either way.
+replicas start unjoined. Either way the lines are the same ordered data, and
+statistics use all of it.
 
 </details>
 
@@ -301,15 +302,23 @@ on or off.
 <details>
 <summary>How files are combined</summary>
 
-Raw series and KDEs keep files separate; statistic overlays pool the files.
-With many files, an open Histogram recalculates only the KDEs of files that
-changed. Long series use a binned KDE that matches the exact curve to within
+Desktop and browser use the same dataset. The files of one quantity form one
+ordered sequence: separate time segments in time order, overlapping files in
+command-line order. Lines, the KDE, the dashboard and every statistic use
+these values in this order. If the joined time does not always increase, for
+example two runs that both start at 0 ps, the x axis counts samples
+(**Sample**) so the second run follows the first instead of doubling back.
+Unjoined lines only color each file's part of the sequence.
+
+Histogram draws one KDE of all shown files. Long series use a binned KDE that matches the exact curve to within
 0.1 % of its peak and opens in milliseconds instead of seconds. A few extreme
 values no longer hide a narrow peak: the curve is sampled finely enough to
 show it.
 
-**Difference (1 − 2)** subtracts file 2 from file 1 at matching time or step
-values, with exactly two files and no interpolation.
+**Difference (1 − 2)** is a file comparison, not pooled analysis: it
+subtracts file 2 from file 1 at matching time or step values, with exactly
+two files and no interpolation. While it is on, each file is drawn on its own
+time axis.
 
 </details>
 

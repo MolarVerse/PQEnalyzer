@@ -10,6 +10,7 @@ from ..energy_access import (
 from .._logging import get_logger
 from .features import iter_time_series_overlays, overlay_reason
 from .plot import Plot
+from .series_groups import time_axis_label
 from .theme import series_color
 from .value_readout import latest_value_label
 
@@ -49,7 +50,9 @@ class PlotTime(Plot):
 
     def main_data(self, info_parameter: str) -> None:
         """
-        Plot each input file as a separate time-series line.
+        Plot the ordered dataset, joined or colored by file.
+
+        Difference (1 - 2) compares the files on their own time axes.
 
         Parameters
         ----------
@@ -61,7 +64,8 @@ class PlotTime(Plot):
         None
         """
 
-        for group in self.series_groups(info_parameter):
+        for group in self.series_groups(info_parameter,
+                                        compare=self.options.difference):
             unit = parameter_unit(group.energies[0], info_parameter)
             self.ax.plot(
                 group.series.time,
@@ -94,7 +98,11 @@ class PlotTime(Plot):
 
         self.style_single_plot(
             title=f"{info_parameter} time series",
-            xlabel=axis_label(self.reader.energies[0]),
+            xlabel=(axis_label(self.reader.energies[0])
+                    if self.options.difference
+                    else time_axis_label(
+                        self.reader.energies, info_parameter,
+                        getattr(self.app, "hidden_files", frozenset()))),
             ylabel=self.parameter_axis_label(info_parameter),
         )
 

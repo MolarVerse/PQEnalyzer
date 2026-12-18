@@ -197,32 +197,44 @@ def teardown_function():
     plt.close("all")
 
 
-def test_histogram_skips_constant_series_and_plots_remaining_data(caplog):
+def test_histogram_skips_constant_data(caplog):
+    app = FakeApp([FakeEnergy([1, 1, 1, 1]), FakeEnergy([1, 1])])
+    plot = PlotHistogram(app)
+
+    plot.main_data("PARAMETER")
+
+    assert len(plot.ax.lines) == 0
+    assert "Data zero. No histogram available." in caplog.text
+
+
+def test_histogram_pools_a_constant_file_with_varying_data():
     app = FakeApp([FakeEnergy([1, 1, 1, 1]), FakeEnergy([1, 2, 3, 4])])
     plot = PlotHistogram(app)
 
     plot.main_data("PARAMETER")
 
-    assert plot.ax.get_legend_handles_labels()[1] == ["series-1.en KDE"]
+    assert len(plot.ax.lines) == 1
     assert len(plot.ax.collections) == 1
-    assert plot.ax.lines[0].get_color() == series_color(1, "Light")
-    assert "Data zero. No histogram available." in caplog.text
 
 
-def test_histogram_disambiguates_duplicate_filenames():
-    app = FakeApp(
-        [FakeEnergy([1, 2, 3, 4]), FakeEnergy([2, 3, 4, 5])],
-        filenames=["/tmp/run-a/md.en", "/tmp/run-b/md.en"],
-    )
+def test_histogram_draws_one_kde_of_all_files(monkeypatch):
+    calls = []
+
+    def calculate_curve(data):
+        calls.append(np.asarray(data).copy())
+        return np.array([1.0, 2.0]), np.array([0.2, 0.1])
+
+    monkeypatch.setattr(plot_histogram_module, "_calculate_kde_curve",
+                        calculate_curve)
+    app = FakeApp([FakeEnergy([1, 1, 1, 1]), FakeEnergy([1, 2, 3, 4])])
     plot = PlotHistogram(app)
 
     plot.main_data("PARAMETER")
 
-    assert plot.ax.get_legend_handles_labels()[1] == [
-        "run-a/md.en KDE",
-        "run-b/md.en KDE",
-    ]
-    assert len(plot.ax.collections) == 2
+    assert plot.join_control is None
+    assert plot.ax.get_legend_handles_labels()[1] == ["2 files joined KDE"]
+    assert plot.ax.lines[0].get_color() == series_color(0, "Light")
+    np.testing.assert_array_equal(calls[0], [1, 1, 1, 1, 1, 2, 3, 4])
 
 
 def test_histogram_skips_files_missing_selected_parameter():
@@ -264,7 +276,7 @@ def test_histogram_labels_use_distribution_title_and_density_axis():
     assert plot.ax.get_ylim()[0] == 0
 
 
-def test_histogram_recalculates_only_changed_files(monkeypatch):
+def test_histogram_recalculates_after_a_file_changes(monkeypatch):
     app = FakeApp([FakeEnergy([1, 2, 3, 4]), FakeEnergy([2, 3, 4, 5])])
     plot = PlotHistogram(app)
     plot.info_parameter = "PARAMETER"
@@ -283,14 +295,15 @@ def test_histogram_recalculates_only_changed_files(monkeypatch):
     plot.redraw()
     plot.redraw()
 
-    assert len(calculation_calls) == 2
+    assert len(calculation_calls) == 1
 
     app.reader.energies[1] = FakeEnergy([3, 4, 5, 6])
     plot.invalidate_data_cache()
     plot.redraw()
 
-    assert len(calculation_calls) == 3
-    np.testing.assert_array_equal(calculation_calls[-1], [3, 4, 5, 6])
+    assert len(calculation_calls) == 2
+    np.testing.assert_array_equal(calculation_calls[-1],
+                                  [1, 2, 3, 4, 3, 4, 5, 6])
 
 
 def test_time_main_data_uses_readable_filenames_and_latest_readout():
@@ -1268,7 +1281,8 @@ def test_histogram_skips_empty_file():
 
     plot.main_data("PARAMETER")
 
-    assert [line.get_label() for line in plot.ax.lines] == ["series-1.en KDE"]
+    assert [line.get_label() for line in plot.ax.lines] == [
+        "2 files joined KDE"]
 
 
 def _segments(count):
@@ -1288,11 +1302,10 @@ def test_join_starts_on_for_many_separate_segments():
     assert default_joined([FakeEnergy([1, 2])] * 9) is False
 
 
-@pytest.mark.parametrize("plot_type", [PlotTime, PlotHistogram])
-def test_join_files_draws_one_series(plot_type):
+def test_join_files_draws_one_series():
     app = FakeApp(_segments(3))
     app.plot_main_data.set(False)
-    plot = plot_type(app)
+    plot = PlotTime(app)
     plot.info_parameter = "PARAMETER"
     assert plot.join_control.joined is False
 
@@ -1354,8 +1367,8 @@ def test_line_picker_highlights_nearest_file_and_names_it():
                            button=1)
         plot.figure.canvas.callbacks.process("button_press_event", event)
 
-    click(2, 2.19)
-    assert plot.line_picker.annotation.get_text() == "series-1.en\n2.2 at 2"
+    click(5, 2.19)
+    assert plot.line_picker.annotation.get_text() == "series-1.en\n2.2 at 5"
     assert first.get_alpha() < 0.5
 
     plot.line_picker.selected = "gone.en"
@@ -1364,7 +1377,7 @@ def test_line_picker_highlights_nearest_file_and_names_it():
     assert plot.line_picker.annotation is None
     assert first.get_alpha() == 0.92
 
-    click(2, 2.19)
+    click(5, 2.19)
     click(1, 3.3)
     assert plot.line_picker.annotation is None
     assert first.get_alpha() == 0.92
@@ -1452,3 +1465,49 @@ def test_kde_keeps_narrow_peak_next_to_outliers():
     sample = np.linspace(0, x.size - 1, 400).astype(int)
     exact = gaussian_kde(data)(x[sample])
     assert np.max(np.abs(curve[sample] - exact)) < 1e-3 * peak
+
+
+def test_restarted_files_draw_one_ordered_sequence():
+    app = FakeApp([FakeEnergy([1, 2, 3]), FakeEnergy([4, 5])],
+                  cummulative_average=True)
+    app.plot_main_data.set(False)
+    plot = PlotTime(app)
+    plot.info_parameter = "PARAMETER"
+
+    plot.plot_data()
+
+    first, second, average = plot.ax.lines
+    np.testing.assert_array_equal(first.get_xdata(), [1, 2, 3])
+    np.testing.assert_array_equal(second.get_xdata(), [4, 5])
+    np.testing.assert_array_equal(average.get_xdata(), [1, 2, 3, 4, 5])
+    np.testing.assert_allclose(average.get_ydata(), [1, 1.5, 2, 2.5, 3])
+    assert plot.ax.get_xlabel() == "Sample"
+
+
+def test_dashboard_restarted_files_share_the_ordered_axis():
+    plot = PlotDashboard(FakeApp([FakeDashboardEnergy(),
+                                  FakeDashboardEnergy()]))
+    plot.redraw()
+
+    first, second = plot.axes[0].lines
+    np.testing.assert_array_equal(first.get_xdata(), [1, 2, 3])
+    np.testing.assert_array_equal(second.get_xdata(), [4, 5, 6])
+    assert plot.axes[len(plot.parameters) - 1].get_xlabel() == "Sample"
+
+
+def test_time_axis_label_falls_back_when_no_shown_file_has_the_parameter():
+    from PQEnalyzer.plots.series_groups import time_axis_label
+
+    energies = [FakeMissingParameterEnergy(), FakeEnergy([1, 2])]
+
+    assert time_axis_label(energies, "PARAMETER") == "Simulation Time"
+    assert time_axis_label(energies, "PARAMETER", {1}) == "Simulation Time"
+
+
+def test_series_groups_are_empty_when_every_file_is_hidden():
+    from PQEnalyzer.plots.series_groups import series_groups
+
+    energies = [FakeEnergy([1, 2]), FakeEnergy([3, 4])]
+
+    assert series_groups(["a.en", "b.en"], energies, "PARAMETER",
+                         hidden={0, 1}) == []

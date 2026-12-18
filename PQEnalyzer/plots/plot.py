@@ -53,6 +53,8 @@ class Plot(metaclass=ABCMeta):
         Re-read the latest data and redraw an existing plot.
     """
 
+    joins_files = True
+
     def __init__(self, app):
         """
         Initialize shared plot state and create the matplotlib axes.
@@ -93,7 +95,8 @@ class Plot(metaclass=ABCMeta):
                 self.figure, initial_joined(self.app, self.reader.energies),
                 lambda: joined_changed(self.app, self.redraw,
                                        self.join_control.joined))
-            if len(self.reader.filenames) > 1 else None)
+            if self.joins_files and len(self.reader.filenames) > 1
+            else None)
         self.line_picker = LinePicker(
             self.figure, getattr(self.app, "appearance_mode", None))
         self.view_keeper = ViewKeeper(self.figure)
@@ -400,15 +403,16 @@ class Plot(metaclass=ABCMeta):
         self.ax.legend(**legend_options)
         return True
 
-    def series_groups(self, info_parameter: str) -> list:
+    def series_groups(self, info_parameter: str, compare=False) -> list:
         """
         Return the series this window draws, joined or one per file.
         """
 
-        joined = self.join_control is not None and self.join_control.joined
+        joined = self.join_control is None or self.join_control.joined
         return series_groups(self.reader.filenames, self.reader.energies,
                              info_parameter, joined,
-                             getattr(self.app, "hidden_files", frozenset()))
+                             getattr(self.app, "hidden_files", frozenset()),
+                             compare)
 
     def visible_energies(self) -> list:
         """
