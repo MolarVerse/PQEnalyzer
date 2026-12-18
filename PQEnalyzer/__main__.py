@@ -172,8 +172,6 @@ def main():
 
         if not 1 <= args.port <= 65535:
             parser.error("--port must be between 1 and 65535.")
-        if args.host not in ("127.0.0.1", "localhost", "::1"):
-            parser.error("--host must be a loopback address (127.0.0.1, localhost or ::1).")
         if args.remote:
             from ._remote import private_route, show_remote
 

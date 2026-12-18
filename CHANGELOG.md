@@ -3,6 +3,8 @@
 <!-- insertion marker -->
 ## [Unreleased]
 
+- `PQEnalyzer.web.serve()` now refuses non-loopback hosts, like `pqenalyzer web`; the browser view has no login, so it only listens on 127.0.0.1, localhost or ::1 (#117).
+
 ## [v0.16.0] - 2026-12-15
 
 - Browser: dark mode. The view follows your system setting, and the header button picks System, Light or Dark; charts switch to dark colors too. The theme is a calm blue-gray shared by all PQ apps.
