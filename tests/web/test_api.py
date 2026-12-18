@@ -692,3 +692,35 @@ def test_hiding_every_file_is_reported(client):
 
     assert response.status_code == 404
     assert response.json()["detail"] == "All files are hidden."
+
+
+@pytest.mark.parametrize("host", ["0.0.0.0", "192.168.1.5", "::", "example.org"])
+def test_serve_rejects_non_loopback_hosts_before_reading_or_binding(monkeypatch, host):
+    from PQEnalyzer import readers
+    from PQEnalyzer.web import app as web_app
+
+    def unexpected(*_args, **_kwargs):
+        raise AssertionError("serve() must validate the host first")
+
+    monkeypatch.setattr(readers, "create_reader", unexpected)
+    monkeypatch.setattr(web_app, "create_server", unexpected)
+
+    with pytest.raises(ValueError, match="loopback"):
+        web_app.serve(["source.en"], host=host, port=0)
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "::1"])
+def test_serve_accepts_loopback_hosts(monkeypatch, host):
+    from PQEnalyzer.web import app as web_app
+
+    bound = []
+
+    def stop_at_bind(address, family):
+        bound.append((address, family))
+        raise OSError("stop")
+
+    monkeypatch.setattr(web_app, "create_server", stop_at_bind)
+
+    with pytest.raises(ValueError, match="Could not start Web server"):
+        web_app.serve(["source.en"], host=host, port=0, reader=object())
+    assert bound[0][0] == (host, 0)
